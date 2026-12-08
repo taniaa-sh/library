@@ -1,6 +1,5 @@
 "use client";
 
-import CustomButton from "@/components/CustomButton";
 import imagesAddresses from "@/utils/imageAddresses";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -10,13 +9,11 @@ import "@react-pdf-viewer/core/lib/styles/index.css";
 interface PdfPreviewModalProps {
     setShowPdfModal: React.Dispatch<React.SetStateAction<boolean>>;
     pdfUrl: string;
-    isAdmin?: boolean;
 }
 
 const PdfPreviewModal = ({
     setShowPdfModal,
     pdfUrl,
-    isAdmin = false,
 }: PdfPreviewModalProps) => {
     const [isClosing, setIsClosing] = useState(false);
 
@@ -36,23 +33,15 @@ const PdfPreviewModal = ({
         };
     }, []);
 
-    // Admin theme remains unchanged.
-    // User theme matches the BookWise footer.
-    const modalBgClass = isAdmin
-        ? "bg-white dark:bg-gray-900"
-        : "bg-[#0D0D0C] text-white dark:bg-[#F8F2E6] dark:text-[#17130F]";
+    const modalBgClass =
+        "bg-[#0D0D0C] text-white dark:bg-[#F8F2E6] dark:text-[#17130F]";
 
-    const overlayBgClass = isAdmin
-        ? "bg-black/70"
-        : "bg-black/60";
+    const overlayBgClass = "bg-black/60";
 
-    const dividerClass = isAdmin
-        ? "bg-gray-400 dark:bg-gray-600"
-        : "bg-[#E7C9A5] dark:bg-[#B88A4B]";
+    const dividerClass = "bg-[#E7C9A5] dark:bg-[#B88A4B]";
 
-    const borderClass = isAdmin
-        ? "border-gray-700"
-        : "border-[#E7C9A5]/60 dark:border-[#B88A4B]/60";
+    const borderClass =
+        "border-[#E7C9A5]/60 dark:border-[#B88A4B]/60";
 
     return (
         <>
@@ -63,46 +52,23 @@ const PdfPreviewModal = ({
                 <div
                     className={`w-[450px] z-10 flex flex-col gap-4 rounded-xl p-6 border ${borderClass} shadow-lg ${modalBgClass}`}
                 >
-                    {isAdmin ? (
-                        <Image
-                            src={imagesAddresses.icons.modalClose}
-                            alt="close"
-                            width={24}
-                            height={24}
-                            className="cursor-pointer self-end dark:hidden"
-                            onClick={handleClose}
-                        />
-                    ) : (
-                        <>
-                            <Image
-                                src={imagesAddresses.icons.modalCloseWhite}
-                                alt="close"
-                                width={24}
-                                height={24}
-                                className="cursor-pointer self-end dark:hidden"
-                                onClick={handleClose}
-                            />
-                            <Image
-                                src={imagesAddresses.icons.modalClose}
-                                alt="close"
-                                width={24}
-                                height={24}
-                                className="cursor-pointer self-end hidden dark:flex"
-                                onClick={handleClose}
-                            />
-                        </>
-                    )}
+                    <Image
+                        src={imagesAddresses.icons.modalCloseWhite}
+                        alt="close"
+                        width={24}
+                        height={24}
+                        className="cursor-pointer self-end dark:hidden"
+                        onClick={handleClose}
+                    />
 
-                    {isAdmin && (
-                        <Image
-                            src={imagesAddresses.icons.modalCloseWhite}
-                            alt="close"
-                            width={24}
-                            height={24}
-                            className="cursor-pointer self-end hidden dark:block"
-                            onClick={handleClose}
-                        />
-                    )}
+                    <Image
+                        src={imagesAddresses.icons.modalClose}
+                        alt="close"
+                        width={24}
+                        height={24}
+                        className="cursor-pointer self-end hidden dark:flex"
+                        onClick={handleClose}
+                    />
 
                     <div className="flex flex-col items-center gap-4">
                         <div className="w-full h-[400px] overflow-auto">
@@ -110,20 +76,6 @@ const PdfPreviewModal = ({
                                 <Viewer fileUrl={pdfUrl} />
                             </Worker>
                         </div>
-
-                        {/* <CustomButton
-                            text="Close"
-                            color="white"
-                            containerClassName={`w-full cursor-pointer text-nowrap ${!isAdmin ? "hidden" : ""}`}
-                            onClick={handleClose}
-                        />
-
-                        <CustomButton
-                            text="Close"
-                            color="secondary"
-                            containerClassName={`w-full cursor-pointer text-nowrap ${isAdmin ? "hidden" : ""}`}
-                            onClick={handleClose}
-                        /> */}
                     </div>
                 </div>
 
@@ -141,9 +93,7 @@ const PdfPreviewModal = ({
                 />
 
                 <div
-                    className={`relative z-10 mt-auto w-full rounded-t-[20px] px-5 py-3 flex flex-col gap-4 border-t ${borderClass} ${
-                        modalBgClass
-                    } ${
+                    className={`relative z-10 mt-auto w-full rounded-t-[20px] px-5 py-3 flex flex-col gap-4 border-t ${borderClass} ${modalBgClass} ${
                         isClosing
                             ? "animate-slideDown"
                             : "animate-slideUp"
@@ -160,20 +110,6 @@ const PdfPreviewModal = ({
                             <Viewer fileUrl={pdfUrl} />
                         </Worker>
                     </div>
-
-                    {/* <CustomButton
-                        text="Close"
-                        color="white"
-                        containerClassName={`w-full cursor-pointer text-nowrap ${!isAdmin ? "hidden" : ""}`}
-                        onClick={handleClose}
-                    />
-
-                    <CustomButton
-                        text="Close"
-                        color="secondary"
-                        containerClassName={`w-full cursor-pointer text-nowrap ${isAdmin ? "hidden" : ""}`}
-                        onClick={handleClose}
-                    /> */}
                 </div>
             </div>
         </>

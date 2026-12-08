@@ -33,7 +33,6 @@
   --color-ring: var(--ring);
 
   --color-primary: #E7C9A5;
-  --color-primary-admin: #25388C;
 
   --color-green: #027A48;
   --color-green-100: #ECFDF3;
@@ -413,23 +412,6 @@ input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   -webkit-text-fill-color: #ffffff;
   transition: background-color 5000s ease-in-out 0s;
-}
-
-/* Admin Dark */
-.dark.admin input:-webkit-autofill,
-.dark.admin input:-webkit-autofill:hover,
-.dark.admin input:-webkit-autofill:focus,
-.dark.admin input:-webkit-autofill:active {
-  -webkit-text-fill-color: #ffffff !important;
-  transition: background-color 5000s ease-in-out 0s;
-}
-
-/* Admin Light */
-.admin input:-webkit-autofill,
-.admin input:-webkit-autofill:hover,
-.admin input:-webkit-autofill:focus,
-.admin input:-webkit-autofill:active {
-  -webkit-text-fill-color: #111827;
 }
 
 .rpv-core__inner-page {

@@ -28,7 +28,6 @@ export interface BookFormInputs {
 export type ToastType = {
   text: string,
   color: 'success' | 'error',
-  isAdmin?: boolean,
   timeWait?: number,
   pauseOnHover?: boolean;
   onClose: () => void

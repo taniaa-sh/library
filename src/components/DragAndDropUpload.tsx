@@ -4,7 +4,6 @@
 import imagesAddresses from "@/utils/imageAddresses";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import CustomButton from "./CustomButton";
 import showToast from "@/utils/toast";
@@ -29,8 +28,6 @@ const DragAndDropUpload = ({
     const [fileName, setFileName] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const path = usePathname();
-    const isAdminPath = path?.startsWith('/admin');
     const [showPdfModal, setShowPdfModal] = useState(false);
 
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -106,48 +103,32 @@ const DragAndDropUpload = ({
     const fileTypeLabel =
         type === 'image' ? 'image' : type === 'video' ? 'video' : 'PDF';
 
-    // Admin styles remain unchanged.
-    const dropZoneClass = isAdminPath
-        ? `
-            bg-light-600 dark:bg-dark-400
-            ${isDragging
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-gray-300 hover:border-blue-400'}
-        `
-        : `
-            border-[#7A6233]/70
-            bg-[#171614]
-            hover:border-[#E7C9A5]
-            hover:bg-[#211E19]
-            dark:border-[#D6B98C]/70
-            dark:bg-[#F8F2E6]
-            dark:hover:border-[#B88A4B]
-            dark:hover:bg-[#F4E9D6]
-            ${isDragging
+    const dropZoneClass = `
+        border-[#7A6233]/70
+        bg-[#171614]
+        hover:border-[#E7C9A5]
+        hover:bg-[#211E19]
+        dark:border-[#D6B98C]/70
+        dark:bg-[#F8F2E6]
+        dark:hover:border-[#B88A4B]
+        dark:hover:bg-[#F4E9D6]
+        ${isDragging
             ? 'border-[#E7C9A5] bg-[#292319] dark:border-[#B88A4B] dark:bg-[#F1E2C7]'
             : ''}
-        `;
+    `;
 
-    const previewClass = isAdminPath
-        ? 'bg-light-600 border-[#7286dd] dark:bg-dark-400'
-        : `
-            border-[#7A6233]/70
-            bg-[#171614]
-            dark:border-[#D6B98C]/70
-            dark:bg-[#F8F2E6]
-        `;
+    const previewClass = `
+        border-[#7A6233]/70
+        bg-[#171614]
+        dark:border-[#D6B98C]/70
+        dark:bg-[#F8F2E6]
+    `;
 
-    const primaryTextClass = isAdminPath
-        ? 'text-gray-700 dark:text-white'
-        : 'text-[#F5EBDD] dark:text-[#342719]';
+    const primaryTextClass = 'text-[#F5EBDD] dark:text-[#342719]';
 
-    const secondaryTextClass = isAdminPath
-        ? 'text-slate-500 dark:text-white'
-        : 'text-[#C6B69F] dark:text-[#76634C]';
+    const secondaryTextClass = 'text-[#C6B69F] dark:text-[#76634C]';
 
-    const uploadIconClass = isAdminPath
-        ? ''
-        : 'brightness-0 invert dark:brightness-0 dark:invert-0';
+    const uploadIconClass = 'brightness-0 invert dark:brightness-0 dark:invert-0';
 
     return (
         <>
@@ -155,7 +136,6 @@ const DragAndDropUpload = ({
                 <PdfPreviewModal
                     setShowPdfModal={setShowPdfModal}
                     pdfUrl={previewUrl || ""}
-                    isAdmin
                 />
             )}
 
@@ -173,29 +153,27 @@ const DragAndDropUpload = ({
                         rounded-2xl border-2 border-dashed p-5
                         transition-all duration-300 sm:p-7
                         ${dropZoneClass}
-                        ${!isAdminPath
-                            ? 'shadow-[0_4px_18px_rgba(184,138,75,0.05)] hover:shadow-[0_8px_26px_rgba(184,138,75,0.12)]'
-                            : ''}
+                        shadow-[0_4px_18px_rgba(184,138,75,0.05)]
+                        hover:shadow-[0_8px_26px_rgba(184,138,75,0.12)]
                     `}
                     onClick={() => inputRef.current?.click()}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                 >
-                    {!isAdminPath && (
-                        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#E7C9A5]/70 to-transparent dark:via-[#B88A4B]/70" />
-                    )}
+                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#E7C9A5]/70 to-transparent dark:via-[#B88A4B]/70" />
 
                     <div className="flex w-full flex-col items-center gap-4 text-center">
                         <div
-                            className={`
+                            className="
                                 flex size-14 items-center justify-center
                                 rounded-2xl transition-all duration-300
                                 group-hover:scale-105
-                                ${isAdminPath
-                                    ? 'bg-transparent'
-                                    : 'border border-[#7A6233]/50 bg-[#E7C9A5]/10 dark:border-[#D6B98C]/50 dark:bg-[#E7C9A5]/30'}
-                            `}
+                                border border-[#7A6233]/50
+                                bg-[#E7C9A5]/10
+                                dark:border-[#D6B98C]/50
+                                dark:bg-[#E7C9A5]/30
+                            "
                         >
                             <Image
                                 src={imagesAddresses.icons.upload}
@@ -219,7 +197,7 @@ const DragAndDropUpload = ({
                         <div onClick={(e) => e.stopPropagation()}>
                             <CustomButton
                                 text="Browse to Upload"
-                                color={isAdminPath ? 'blue' : 'yellow'}
+                                color="yellow"
                                 containerClassName="cursor-pointer"
                                 onClick={() => inputRef.current?.click()}
                             />
@@ -249,9 +227,7 @@ const DragAndDropUpload = ({
                             justify-between gap-4 rounded-2xl border p-4
                             sm:flex-row sm:p-5
                             ${previewClass}
-                            ${!isAdminPath
-                                ? 'shadow-[0_4px_18px_rgba(184,138,75,0.05)]'
-                                : ''}
+                            shadow-[0_4px_18px_rgba(184,138,75,0.05)]
                         `}
                     >
                         {type === 'image' ? (
@@ -263,13 +239,12 @@ const DragAndDropUpload = ({
                                         width={80}
                                         height={80}
                                         unoptimized
-                                        className={`
+                                        className="
                                             size-20 shrink-0 rounded-xl
-                                            border object-cover shadow-sm
-                                            ${isAdminPath
-                                                ? 'border-gray-200 dark:border-gray-600'
-                                                : 'border-[#7A6233]/40 dark:border-[#D6B98C]/60'}
-                                        `}
+                                            border border-[#7A6233]/40
+                                            dark:border-[#D6B98C]/60
+                                            object-cover shadow-sm
+                                        "
                                     />
 
                                     <p className={`min-w-0 break-all text-sm font-medium ${primaryTextClass}`}>
@@ -281,14 +256,13 @@ const DragAndDropUpload = ({
                                     type="button"
                                     aria-label="Remove image"
                                     onClick={handleRemoveFile}
-                                    className={`
+                                    className="
                                         flex size-10 shrink-0 items-center
                                         justify-center self-center rounded-xl
                                         transition-colors
-                                        ${isAdminPath
-                                            ? 'hover:bg-red-100 dark:hover:bg-red-900/30'
-                                            : 'hover:bg-red-100/10 dark:hover:bg-red-100/70'}
-                                    `}
+                                        hover:bg-red-100/10
+                                        dark:hover:bg-red-100/70
+                                    "
                                 >
                                     <Image
                                         src={imagesAddresses.icons.delete}
@@ -310,7 +284,12 @@ const DragAndDropUpload = ({
                                     type="button"
                                     aria-label="Remove video"
                                     onClick={handleRemoveFile}
-                                    className="flex size-10 items-center justify-center self-end rounded-xl transition-colors hover:bg-red-100/10 dark:hover:bg-red-100/70"
+                                    className="
+                                        flex size-10 items-center justify-center
+                                        self-end rounded-xl transition-colors
+                                        hover:bg-red-100/10
+                                        dark:hover:bg-red-100/70
+                                    "
                                 >
                                     <Image
                                         src={imagesAddresses.icons.delete}
@@ -324,19 +303,14 @@ const DragAndDropUpload = ({
                             <div className="flex w-full min-w-0 items-center justify-between gap-3">
                                 <div className="flex min-w-0 items-center gap-3">
                                     <div
-                                        className={`
+                                        className="
                                             flex size-11 shrink-0 items-center
                                             justify-center rounded-xl
-                                            ${isAdminPath
-                                                ? 'bg-blue-50 dark:bg-dark-300'
-                                                : 'bg-[#E7C9A5]/10 dark:bg-[#E7C9A5]/40'}
-                                        `}
+                                            bg-[#E7C9A5]/10
+                                            dark:bg-[#E7C9A5]/40
+                                        "
                                     >
-                                        <span
-                                            className={`text-xs font-bold ${isAdminPath
-                                                ? 'text-blue-600 dark:text-white'
-                                                : 'text-[#E7C9A5] dark:text-[#8A6234]'}`}
-                                        >
+                                        <span className="text-xs font-bold text-[#E7C9A5] dark:text-[#8A6234]">
                                             PDF
                                         </span>
                                     </div>
@@ -351,13 +325,12 @@ const DragAndDropUpload = ({
                                         type="button"
                                         aria-label="Preview PDF"
                                         onClick={handleViewPdf}
-                                        className={`
+                                        className="
                                             flex size-10 items-center justify-center
                                             rounded-xl transition-colors
-                                            ${isAdminPath
-                                                ? 'hover:bg-gray-200 dark:hover:bg-gray-600'
-                                                : 'hover:bg-[#E7C9A5]/15 dark:hover:bg-[#E7C9A5]/40'}
-                                        `}
+                                            hover:bg-[#E7C9A5]/15
+                                            dark:hover:bg-[#E7C9A5]/40
+                                        "
                                     >
                                         <Image
                                             src={imagesAddresses.icons.eyeWhite}
@@ -380,13 +353,12 @@ const DragAndDropUpload = ({
                                         type="button"
                                         aria-label="Remove PDF"
                                         onClick={handleRemoveFile}
-                                        className={`
+                                        className="
                                             flex size-10 items-center justify-center
                                             rounded-xl transition-colors
-                                            ${isAdminPath
-                                                ? 'hover:bg-red-100 dark:hover:bg-red-900/30'
-                                                : 'hover:bg-red-100/10 dark:hover:bg-red-100/70'}
-                                        `}
+                                            hover:bg-red-100/10
+                                            dark:hover:bg-red-100/70
+                                        "
                                     >
                                         <Image
                                             src={imagesAddresses.icons.delete}

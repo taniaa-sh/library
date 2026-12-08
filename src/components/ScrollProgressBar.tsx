@@ -3,11 +3,7 @@
 import { motion, useScroll } from "framer-motion";
 import { useState, useEffect } from "react";
 
-type PropsType = {
-    isAdmin?: boolean
-};
-
-export default function ScrollProgressBar(props: PropsType) {
+export default function ScrollProgressBar() {
     const { scrollYProgress } = useScroll();
     const [isScrollable, setIsScrollable] = useState(false);
 
@@ -23,7 +19,7 @@ export default function ScrollProgressBar(props: PropsType) {
     return (
         <motion.div
             style={{ scaleX: scrollYProgress }}
-            className={`fixed top-0 left-0 right-0 h-[4px] origin-left z-[9999] ${props.isAdmin ? "bg-primary-admin dark:bg-[#4b5bcf]" : "bg-gold100 dark:bg-gold600"}`}
+            className={`fixed top-0 left-0 right-0 h-[4px] origin-left z-[9999]`}
         />
     );
 }

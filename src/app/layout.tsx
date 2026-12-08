@@ -42,11 +42,7 @@ export default function RootLayout({
             __html: `
                 (function() {
                     try {
-                        const saved2 = localStorage.getItem('themeAdmin');
                         const saved = localStorage.getItem('theme');
-                        if (saved2 === 'dark') {
-                            document.documentElement.classList.add('dark');
-                        }
                         if (saved === 'dark') {
                             document.documentElement.classList.add('dark');
                         }

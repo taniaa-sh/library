@@ -5,15 +5,11 @@ import { useEffect } from 'react';
 import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
 
-interface ProgressBarProps {
-    isAdmin?: boolean;
-}
-
-export default function ProgressBar({ isAdmin = false }: ProgressBarProps) {
+export default function ProgressBar() {
     const pathname = usePathname();
 
     useEffect(() => {
-        const color = isAdmin ? '#25388C' : '#D4C851';
+        const color = '#D4C851';
         NProgress.configure({
             showSpinner: false,
             trickleSpeed: 200,
@@ -28,8 +24,7 @@ export default function ProgressBar({ isAdmin = false }: ProgressBarProps) {
         NProgress.done();
 
         return () => { NProgress.done(); };
-    }, [pathname, isAdmin]);
-
+    }, [pathname]);
 
     return null;
 }

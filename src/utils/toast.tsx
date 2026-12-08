@@ -6,7 +6,6 @@ const showToast = (
     color: 'success' | 'error',
     pauseOnHover?: boolean,
     timeWait?: number,
-    isAdmin?: boolean
 ) => {
     const container = document.createElement('div')
     document.body.appendChild(container)
@@ -25,7 +24,6 @@ const showToast = (
             timeWait={timeWait}
             pauseOnHover={pauseOnHover}
             onClose={handleClose}
-            isAdmin={isAdmin}
         />
     )
 }
