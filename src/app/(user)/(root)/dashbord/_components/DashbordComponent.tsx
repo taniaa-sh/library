@@ -125,48 +125,57 @@ const DashbordComponent = ({ data: latestook }: Props) => {
 
             {/* Book collections */}
             <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-4 pb-16 pt-12 sm:gap-20 sm:px-8 sm:pt-16 md:px-10 md:pb-20 lg:pt-20">
-                {sections.map((section) => (
-                    <section
-                        key={section.id}
-                        id={section.id}
-                        className="relative min-w-0 scroll-mt-24"
-                    >
-                        {/* Section heading */}
-                        <div className="mb-7 flex flex-col items-start gap-3 sm:mb-9">
-                            <div className="flex items-center gap-3">
-                                <span
-                                    aria-hidden="true"
-                                    className="h-7 w-1 rounded-full bg-[#E7C9A5] dark:bg-[#B88A4B]"
-                                />
+                {sections.map((section) => {
+                    if (
+                        section.id === "new-arrivals" &&
+                        latestBooksData.length === 0
+                    ) {
+                        return null;
+                    }
 
-                                <h2 className="font-serif text-xl font-semibold tracking-wide text-white sm:text-2xl md:text-3xl dark:text-[#17130F]">
-                                    {section.title}
-                                </h2>
+                    return (
+                        <section
+                            key={section.id}
+                            id={section.id}
+                            className="relative min-w-0 scroll-mt-24"
+                        >
+                            {/* Section heading */}
+                            <div className="mb-7 flex flex-col items-start gap-3 sm:mb-9">
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-7 w-1 rounded-full bg-[#E7C9A5] dark:bg-[#B88A4B]"
+                                    />
+
+                                    <h2 className="font-serif text-xl font-semibold tracking-wide text-white sm:text-2xl md:text-3xl dark:text-[#17130F]">
+                                        {section.title}
+                                    </h2>
+                                </div>
+
+                                <p className="pl-4 text-xs leading-6 text-stone-400 sm:text-sm dark:text-[#75634E]">
+                                    {section.description}
+                                </p>
+
+                                {/* Section separator */}
+                                <div
+                                    aria-hidden="true"
+                                    className="mt-1 h-px w-full bg-gradient-to-r from-[#E7C9A5]/60 via-[#E7C9A5]/20 to-transparent dark:from-[#B88A4B]/60 dark:via-[#B88A4B]/20 dark:to-transparent"
+                                />
                             </div>
 
-                            <p className="pl-4 text-xs leading-6 text-stone-400 sm:text-sm dark:text-[#75634E]">
-                                {section.description}
-                            </p>
-
-                            {/* Section separator */}
-                            <div
-                                aria-hidden="true"
-                                className="mt-1 h-px w-full bg-gradient-to-r from-[#E7C9A5]/60 via-[#E7C9A5]/20 to-transparent dark:from-[#B88A4B]/60 dark:via-[#B88A4B]/20 dark:to-transparent"
-                            />
-                        </div>
-
-                        {/* Books slider */}
-                        <div className="relative min-w-0 rounded-2xl border border-[#E7C9A5]/15 bg-white/[0.02] p-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-colors duration-300 sm:p-5 dark:border-[#B88A4B]/20 dark:bg-white/40 dark:shadow-[0_8px_30px_rgba(80,55,25,0.04)]">
-                            <PopularBookSlider
-                                data={
-                                    section.id === "new-arrivals"
-                                        ? latestBooksData
-                                        : data
-                                }
-                            />
-                        </div>
-                    </section>
-                ))}
+                            {/* Books slider */}
+                            <div className="relative min-w-0 rounded-2xl border border-[#E7C9A5]/15 bg-white/[0.02] p-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-colors duration-300 sm:p-5 dark:border-[#B88A4B]/20 dark:bg-white/40 dark:shadow-[0_8px_30px_rgba(80,55,25,0.04)]">
+                                <PopularBookSlider
+                                    data={
+                                        section.id === "new-arrivals"
+                                            ? latestBooksData
+                                            : data
+                                    }
+                                />
+                            </div>
+                        </section>
+                    )
+                })}
             </div>
 
             {/* Bottom separator */}
