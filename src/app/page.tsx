@@ -1048,8 +1048,8 @@ export default function HomePage() {
                 </div>
 
                 <Link
-                  href={SiteUrls.adminLogin}
-                  className="relative mt-5 flex items-center justify-between rounded-xl border border-[#E7C9A5]/30 bg-[#E7C9A5]/[0.06] px-4 py-3 text-xs font-bold text-[#E7C9A5] transition hover:bg-[#E7C9A5] hover:text-black dark:border-[#B88A4B]/30 dark:bg-[#B88A4B]/[0.06] dark:text-[#A87938] dark:hover:bg-[#A87938] dark:hover:text-white"
+                  href={"https://library-admin.taniashafiee.ir/"}
+                  className="relative mt-5 flex items-center justify-between rounded-xl border border-[#E7C9A5]/30 bg-[#E7C9A5]/[0.06] px-4 py-3 text-xs font-bold text-[#E7C9A5] transition hover:bg-[#E7C9A5] hover:!text-black dark:border-[#B88A4B]/30 dark:bg-[#B88A4B]/[0.06] dark:text-[#A87938] dark:hover:bg-[#A87938] dark:hover:text-white"
                 >
                   <span>Administrator Login</span>
 
