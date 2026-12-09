@@ -73,15 +73,15 @@ const BookFeature = ({
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.2 }}
                 className="
-          group relative isolate w-full overflow-hidden
-          rounded-[28px] border border-[#E7C9A5]/20
-          bg-[#10100F] text-white
-          shadow-[0_24px_80px_rgba(0,0,0,0.18)]
-          transition-colors duration-500
-          dark:border-[#B88A4B]/25 dark:bg-[#FAF5EC]
-          dark:text-[#211A13]
-          sm:rounded-[36px]
-        "
+                group relative isolate w-full overflow-hidden
+                rounded-[28px] border border-[#E7C9A5]/20
+                bg-[#10100F] text-white
+                shadow-[0_24px_80px_rgba(0,0,0,0.18)]
+                transition-colors duration-500
+                dark:border-[#B88A4B]/25 dark:bg-[#FAF5EC]
+                dark:text-[#211A13]
+                sm:rounded-[36px]
+                "
             >
                 {/* Decorative background */}
                 <div
@@ -154,11 +154,11 @@ const BookFeature = ({
                             <div className="flex items-center gap-3 rounded-xl border border-[#E7C9A5]/20 bg-[#E7C9A5]/[0.07] px-4 py-2.5 dark:border-[#B88A4B]/25 dark:bg-[#B88A4B]/[0.08]">
                                 <div className="flex size-9 items-center justify-center rounded-lg bg-[#E7C9A5]/10 dark:bg-[#B88A4B]/15">
                                     <Image
-                                        src={imagesAddresses.icons.stare}
+                                        src={imagesAddresses.icons.stareYellow}
                                         alt=""
                                         width={21}
                                         height={21}
-                                        className="brightness-0 sepia saturate-[1000%] hue-rotate-[5deg] dark:invert"
+                                        className="dark:brightness-65 dark:saturate-75"
                                     />
                                 </div>
 

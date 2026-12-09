@@ -1,6 +1,7 @@
 const imagesAddresses = {
   icons: {
     stare: "/icons/stare.svg",
+    stareYellow: "/icons/stareYellow.svg",
     bookIcon: "/icons/bookIcon.svg",
     bookIconWhite: "/icons/bookIconWhite.svg",
     backward: "/icons/backward.svg",
