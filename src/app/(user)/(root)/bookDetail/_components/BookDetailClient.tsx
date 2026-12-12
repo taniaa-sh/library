@@ -740,7 +740,10 @@ const BookDetailClient = ({
                                         </div>
 
                                         <div className="min-w-0">
-                                            <FlipBookPreview pdfUrl={book.bookPdf} />
+                                            <FlipBookPreview
+                                                pdfUrl={book.bookPdf}
+                                                bookId={bookId}
+                                            />
                                         </div>
                                     </div>
                                 </motion.section>

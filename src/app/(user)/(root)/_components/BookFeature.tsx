@@ -406,7 +406,7 @@ const BookFeature = ({
                         >
                             <div className="flex size-9 items-center justify-center rounded-xl bg-[#E7C9A5]/10 dark:bg-[#B88A4B]/10">
                                 <Image
-                                    src={imagesAddresses.icons.stare}
+                                    src={imagesAddresses.icons.stareYellow}
                                     alt=""
                                     width={19}
                                     height={19}

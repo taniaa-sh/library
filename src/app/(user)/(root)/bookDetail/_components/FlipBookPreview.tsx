@@ -10,8 +10,11 @@ import { motion } from "framer-motion"
 import PdfPreviewModal from "@/components/PdfPreviewModal"
 import * as pdfjsLib from "pdfjs-dist";
 import showToast from "@/utils/toast"
+import { Axios_Route } from "@/utils/axiosRoutes"
+import { AxiosMethodEnum } from "@/utils/type"
+import { fetchData } from "@/utils/utils"
 
-const FlipBookPreview = ({pdfUrl }: {pdfUrl: string}) => {
+const FlipBookPreview = ({ pdfUrl, bookId }: { pdfUrl: string, bookId: number }) => {
   const [showOpenBook, setShowOpenBook] = useState(false)
   const [showPdfModal, setShowPdfModal] = useState(false)
   const flipBookRef = useRef<any>(null)
@@ -70,9 +73,46 @@ const FlipBookPreview = ({pdfUrl }: {pdfUrl: string}) => {
     try {
       setLoading(true);
 
-      await new Promise(res => setTimeout(res, 3000));
+      const result = await fetchData<
+        Record<string, unknown>,
+        {
+          success: boolean;
+          data: {
+            title: string;
+            bookPdf: string;
+          };
+        }
+      >({
+        baseUrl: process.env.NEXT_PUBLIC_BASE_URL!,
+        apiRoute: Axios_Route.downloadBookPdf + `/${bookId}`,
+        method: AxiosMethodEnum.get,
+        isFormData: false,
+      });
 
-      showToast("PDF downloaded successfully", "success");
+      if (!result?.data?.bookPdf) {
+        throw new Error('Book PDF not found');
+      }
+
+      const link = document.createElement('a');
+      link.href = result.data.bookPdf;
+      link.download = `${result.data.title}.pdf`;
+      link.target = '_blank';
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+    } catch (error) {
+      console.error('Download PDF error:', error);
+
+      showToast(
+        error instanceof Error
+          ? error.message
+          : 'Failed to download PDF',
+        'error',
+        true,
+        undefined
+      );
     } finally {
       setLoading(false);
     }

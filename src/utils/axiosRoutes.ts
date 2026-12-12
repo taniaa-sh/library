@@ -8,6 +8,7 @@ export const Axios_Route = {
     bookDetail: 'api/allBook/getBookById',
     deleteBook: 'api/allBook/deleteBook',
     updateBook: 'api/allBook/updateBook',
+    downloadBookPdf: 'api/allBook/downloadPdf',
     addReview: '/api/review/addReview',
     getAllReviews: '/api/review/getAll',
     updateProfile: "api/auth/update-profile",
