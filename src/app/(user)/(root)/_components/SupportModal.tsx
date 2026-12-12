@@ -2,7 +2,7 @@
 
 import imagesAddresses from "@/utils/imageAddresses";
 import Image from "next/image";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 interface PropsType {
     setShowSopportModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -27,16 +27,54 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const handleClose = () => {
-        if (isClosing) return;
+    const isClosingRef = useRef(false);
+    const hasModalHistoryRef = useRef(false);
+    const hasRegisteredHistoryRef = useRef(false);
 
-        setIsClosing(true);
+    const handleClose = useCallback(
+        (fromBrowserBack = false) => {
+            if (isClosingRef.current) return;
 
-        setTimeout(() => {
-            setShowSopportModal(false);
-            setIsClosing(false);
-        }, 400);
-    };
+            isClosingRef.current = true;
+            setIsClosing(true);
+            if (!fromBrowserBack && hasModalHistoryRef.current) {
+                hasModalHistoryRef.current = false;
+                window.history.back();
+            }
+
+            setTimeout(() => {
+                setShowSopportModal(false);
+            }, 400);
+        },
+        [setShowSopportModal]
+    );
+
+    useEffect(() => {
+        if (!hasRegisteredHistoryRef.current) {
+            window.history.pushState(
+                {
+                    ...window.history.state,
+                    supportModal: true,
+                },
+                "",
+                window.location.href
+            );
+
+            hasRegisteredHistoryRef.current = true;
+            hasModalHistoryRef.current = true;
+        }
+
+        const handlePopState = () => {
+            hasModalHistoryRef.current = false;
+            handleClose(true);
+        };
+
+        window.addEventListener("popstate", handlePopState);
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, [handleClose]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({
@@ -50,7 +88,11 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
 
         if (!message || isTyping || isClosing) return;
 
-        setMessages((prev) => [...prev, { sender: "user", text: message }]);
+        setMessages((prev) => [
+            ...prev,
+            { sender: "user", text: message },
+        ]);
+
         setInput("");
         setIsTyping(true);
 
@@ -74,7 +116,8 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
                 {
                     sender: "ai",
                     text:
-                        typeof data.answer === "string" && data.answer.trim()
+                        typeof data.answer === "string" &&
+                            data.answer.trim()
                             ? data.answer
                             : "I couldn't find an answer right now. Please try again.",
                 },
@@ -94,12 +137,14 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
     };
 
     return (
-        <>
+        <div
+            className="fixed inset-0 z-[1000] flex items-end justify-end md:p-5"
+            onClick={() => handleClose()}
+        >
             {/* Backdrop */}
             <div
-                onClick={handleClose}
                 aria-hidden="true"
-                className={`fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${isClosing ? "opacity-0" : "opacity-100"
+                className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${isClosing ? "opacity-0" : "opacity-100"
                     }`}
             />
 
@@ -109,7 +154,7 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
                 aria-modal="true"
                 aria-label="Library Support Chat"
                 onClick={(e) => e.stopPropagation()}
-                className={`fixed left-0 top-0 z-[1004] flex h-[100dvh] w-full flex-col overflow-hidden rounded-none border border-[#E7C9A5]/20 bg-[#0D0D0C] text-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-colors duration-500 dark:border-[#B88A4B]/30 dark:bg-[#F8F2E6] dark:text-[#17130F] md:bottom-5 md:left-auto md:right-6 md:top-auto md:h-[min(650px,calc(100dvh-40px))] md:w-[390px] md:rounded-[28px] ${isClosing ? "animate-closeModal" : "animate-openModal"
+                className={`relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden rounded-none border border-[#E7C9A5]/20 bg-[#0D0D0C] text-white shadow-[0_24px_80px_rgba(0,0,0,0.3)] transition-colors duration-500 dark:border-[#B88A4B]/30 dark:bg-[#F8F2E6] dark:text-[#17130F] md:h-[min(650px,calc(100dvh-40px))] md:w-[390px] md:rounded-[28px] ${isClosing ? "animate-closeModal" : "animate-openModal"
                     }`}
             >
                 {/* Decorative background */}
@@ -167,7 +212,7 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
 
                         <button
                             type="button"
-                            onClick={handleClose}
+                            onClick={() => handleClose()}
                             aria-label="Close support chat"
                             className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E7C9A5]/30 bg-white/[0.03] transition hover:rotate-90 hover:border-[#E7C9A5] hover:bg-[#E7C9A5]/10 dark:border-[#B88A4B]/30 dark:bg-white/50 dark:hover:border-[#B88A4B] dark:hover:bg-[#B88A4B]/15"
                         >
@@ -285,7 +330,6 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E7C9A5]/30 bg-[#E7C9A5]/10 dark:border-[#B88A4B]/30 dark:bg-[#B88A4B]/10">
                                 <Image
                                     src={imagesAddresses.icons.supportIconWhite}
-
                                     width={21}
                                     height={21}
                                     alt=""
@@ -368,7 +412,7 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
                     className="relative z-10 h-px w-full shrink-0 bg-gradient-to-r from-transparent via-[#E7C9A5]/80 to-transparent dark:via-[#B88A4B]/70"
                 />
             </section>
-        </>
+        </div>
     );
 };
 
