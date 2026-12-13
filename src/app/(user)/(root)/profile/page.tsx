@@ -168,7 +168,6 @@ const Profile = async () => {
     return (
         <div className="flex w-full flex-col gap-10 px-4 pt-30 pb-10 md:gap-20 md:px-10">
             <UserInfo data={user} />
-
             <BorrowedBooks
                 requests={borrowResult.data}
                 error={borrowResult.error}
