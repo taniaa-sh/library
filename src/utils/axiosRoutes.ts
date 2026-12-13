@@ -15,4 +15,5 @@ export const Axios_Route = {
     forgetPassword: "api/auth/forgetPassword",
     resetPassword: "api/auth/updatePassword",
     changePassword: "api/auth/changePassword",
+    borrowCreate: "api/reservation/create",
 };

@@ -10,9 +10,12 @@ import * as yup from "yup";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import showToast from "@/utils/toast";
+import { Axios_Route } from "@/utils/axiosRoutes";
+import { AxiosMethodEnum } from "@/utils/type";
 
 interface BorrowBookModalProps {
     setShowBorrowModal: React.Dispatch<React.SetStateAction<boolean>>;
+    bookId: number;
     bookImg: string;
     title: string;
     author: string;
@@ -21,14 +24,13 @@ interface BorrowBookModalProps {
 }
 
 interface FormValues {
-    name: string;
-    email: string;
     quantity: number;
 }
 
 const BorrowBookModal = ({
     setShowBorrowModal,
     bookImg,
+    bookId,
     title,
     author,
     Genre,
@@ -38,22 +40,13 @@ const BorrowBookModal = ({
     const shouldReduceMotion = useReducedMotion();
 
     const [isClosing, setIsClosing] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [shakeTrigger, setShakeTrigger] = useState(0);
 
     const isAvailable = availableBooks > 0;
 
     const schema = yup.object({
-        name: yup
-            .string()
-            .trim()
-            .required("Full name is required")
-            .max(100, "Name is too long"),
-        email: yup
-            .string()
-            .trim()
-            .email("Please enter a valid email")
-            .required("Email is required"),
         quantity: yup
             .number()
             .transform((value, originalValue) =>
@@ -69,16 +62,13 @@ const BorrowBookModal = ({
     const {
         register,
         handleSubmit,
-        formState: { errors },
         reset,
+        formState: { errors },
     } = useForm<FormValues>({
         resolver: yupResolver(schema),
         defaultValues: {
-            name: "",
-            email: "",
             quantity: 1,
         },
-        mode: "onChange",
     });
 
     useEffect(() => {
@@ -115,29 +105,73 @@ const BorrowBookModal = ({
         }, shouldReduceMotion ? 0 : 220);
     };
 
-    const onSubmit = async (data: FormValues) => {
-        if (isSubmitting || !isAvailable) return;
+const onSubmit = async (data: FormValues) => {
+    if (isLoading || availableBooks <= 0) return;
 
-        setIsSubmitting(true);
+    setIsLoading(true);
 
-        try {
-            // Replace this simulation with the actual borrow-request API.
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+        const obj = {
+            apiRoute: Axios_Route.borrowCreate,
+            data: {
+                bookId,
+                quantity: Number(data.quantity),
+            },
+        };
 
-            showToast("Book borrowed successfully", "success");
+        const response = await fetch("/api/post", {
+            method: AxiosMethodEnum.post,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(obj),
+        });
 
-            reset();
-            setIsClosing(true);
+        const res = await response.json();
+        const result = res?.response ?? res;
+        console.log("res",res)
 
-            setTimeout(() => {
-                setShowBorrowModal(false);
-                router.push("/");
-            }, shouldReduceMotion ? 0 : 220);
-        } catch {
-            showToast("Something went wrong. Please try again.", "error");
-            setIsSubmitting(false);
+        if (
+            !response.ok ||
+            res?.success === false ||
+            result?.success === false ||
+            result?.error
+        ) {
+            throw new Error(
+                result?.message ||
+                result?.detail ||
+                res?.message ||
+                "Failed to submit borrow request"
+            );
         }
-    };
+
+        showToast(
+            "Borrow request submitted successfully",
+            "success"
+        );
+
+        reset();
+        setIsClosing(true);
+
+        setTimeout(() => {
+            setShowBorrowModal(false);
+            router.refresh();
+        }, shouldReduceMotion ? 0 : 220);
+
+    } catch (error) {
+        console.error("Submit borrow request error:", error);
+
+        showToast(
+            error instanceof Error
+                ? error.message
+                : "Something went wrong",
+            "error"
+        );
+    } finally {
+        setIsLoading(false);
+    }
+};
+
 
     const inputClassName = (hasError: boolean) =>
         `w-full rounded-lg border bg-white/[0.04] px-3 py-2.5 text-sm text-white
@@ -330,40 +364,6 @@ const BorrowBookModal = ({
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.3fr_0.7fr]">
                                     <div className="flex min-w-0 flex-col">
                                         <label
-                                            htmlFor="borrow-name"
-                                            className="mb-1.5 text-xs font-medium text-stone-300 dark:text-[#766856]"
-                                        >
-                                            Full name
-                                        </label>
-
-                                        <motion.input
-                                            id="borrow-name"
-                                            autoFocus
-                                            autoComplete="name"
-                                            type="text"
-                                            placeholder="Enter your full name"
-                                            disabled={isSubmitting}
-                                            {...register("name")}
-                                            className={inputClassName(!!errors.name)}
-                                            animate={errors.name ? shakeAnimation : { x: 0 }}
-                                            key={`name-${shakeTrigger}`}
-                                            transition={{ duration: 0.35 }}
-                                            aria-invalid={!!errors.name}
-                                            aria-describedby={
-                                                errors.name ? "borrow-name-error" : undefined
-                                            }
-                                        />
-
-                                        <p
-                                            id="borrow-name-error"
-                                            className="mt-1 min-h-3.5 text-[11px] text-red-400"
-                                        >
-                                            {errors.name?.message}
-                                        </p>
-                                    </div>
-
-                                    <div className="flex min-w-0 flex-col">
-                                        <label
                                             htmlFor="borrow-quantity"
                                             className="mb-1.5 text-xs font-medium text-stone-300 dark:text-[#766856]"
                                         >
@@ -401,40 +401,6 @@ const BorrowBookModal = ({
                                     </div>
                                 </div>
 
-                                {/* Email */}
-                                <div className="flex flex-col">
-                                    <label
-                                        htmlFor="borrow-email"
-                                        className="mb-1.5 text-xs font-medium text-stone-300 dark:text-[#766856]"
-                                    >
-                                        Email address
-                                    </label>
-
-                                    <motion.input
-                                        id="borrow-email"
-                                        type="email"
-                                        autoComplete="email"
-                                        placeholder="you@example.com"
-                                        disabled={isSubmitting}
-                                        {...register("email")}
-                                        className={inputClassName(!!errors.email)}
-                                        animate={errors.email ? shakeAnimation : { x: 0 }}
-                                        key={`email-${shakeTrigger}`}
-                                        transition={{ duration: 0.35 }}
-                                        aria-invalid={!!errors.email}
-                                        aria-describedby={
-                                            errors.email ? "borrow-email-error" : undefined
-                                        }
-                                    />
-
-                                    <p
-                                        id="borrow-email-error"
-                                        className="mt-1 min-h-3.5 text-[11px] text-red-400"
-                                    >
-                                        {errors.email?.message}
-                                    </p>
-                                </div>
-
                                 {/* Availability warning */}
                                 {!isAvailable && (
                                     <div className="rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2">
@@ -448,8 +414,8 @@ const BorrowBookModal = ({
                                 <div className="mt-1 flex flex-col-reverse gap-2 border-t border-white/10 pt-3 dark:border-[#B88A4B]/20 sm:flex-row sm:justify-end">
                                     <div
                                         className={`w-full sm:w-auto ${!isAvailable || isSubmitting
-                                                ? "pointer-events-none opacity-60"
-                                                : ""
+                                            ? "pointer-events-none opacity-60"
+                                            : ""
                                             }`}
                                     >
                                         <CustomButton

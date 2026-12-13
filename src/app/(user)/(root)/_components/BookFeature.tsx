@@ -10,6 +10,7 @@ import BorrowBookModal from "./BorrowBookModal";
 interface PropsType {
     title: string;
     Genre: string;
+    bookId:number
     author: string;
     rating: number;
     description: string;
@@ -43,6 +44,7 @@ const itemVariants: Variants = {
 const BookFeature = ({
     title,
     Genre,
+    bookId,
     author,
     rating,
     description,
@@ -60,6 +62,7 @@ const BookFeature = ({
                 <BorrowBookModal
                     setShowBorrowModal={setShowBorrowModal}
                     bookImg={bookImg}
+                    bookId={bookId}
                     title={title}
                     author={author}
                     Genre={Genre}

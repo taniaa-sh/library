@@ -214,6 +214,7 @@ const BookDetailClient = ({
                             bookImg={book.bookImage || ""}
                             totalBooks={book.totalNumberOfBooks || 0}
                             availableBooks={10} //TODO
+                            bookId={bookId}
                         />
                     ) : (
                         <div className="flex flex-col items-center gap-4 rounded-3xl border border-white/10 bg-[#171614] px-5 py-12 text-center dark:border-[#A87938]/15 dark:bg-[#FBF7EF]">

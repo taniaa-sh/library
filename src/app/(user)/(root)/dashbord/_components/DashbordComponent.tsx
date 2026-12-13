@@ -112,6 +112,7 @@ const DashbordComponent = ({ data: latestook }: Props) => {
                 <div className="mx-auto w-full max-w-7xl">
                     <BookFeature
                         title="The Lord"
+                        bookId={10}
                         Genre="Fantasy"
                         author="J.R.R. Tolkien"
                         rating={4.8}
