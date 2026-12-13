@@ -1,277 +1,595 @@
+
 "use client";
 
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/navigation";
-import { Navigation } from "swiper/modules";
-import { useRef, useState } from "react";
-import CustomButton from "@/components/CustomButton";
-import imagesAddresses from "@/utils/imageAddresses";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import imagesAddresses from "@/utils/imageAddresses";
 
-const books = [1, 2, 3, 4, 5, 6, 7, 8];
-const INITIAL_COUNT = 4;
+export type BorrowStatus =
+    | "PENDING"
+    | "APPROVED"
+    | "REJECTED"
+    | "BORROWED"
+    | "RETURNED"
+    | "CANCELLED";
 
-const BorrowedBooks = () => {
-    const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
-    const swiperRef = useRef<any>(null);
+interface BorrowBook {
+    id: number;
+    title: string;
+    author: string;
+    bookImage?: string;
+    genre?: string | string[];
+}
+
+export interface BorrowRequest {
+    _id: string;
+    id: number;
+    book: BorrowBook;
+    quantity: number;
+    status: BorrowStatus;
+    requestedAt?: string;
+    approvedAt?: string | null;
+    borrowedAt?: string | null;
+    dueDate?: string | null;
+    returnedAt?: string | null;
+    rejectedReason?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+interface Props {
+    requests: BorrowRequest[];
+    error?: string;
+}
+
+const filters: {
+    value: "ALL" | BorrowStatus;
+    label: string;
+}[] = [
+        { value: "ALL", label: "All requests" },
+        { value: "PENDING", label: "Pending" },
+        { value: "APPROVED", label: "Approved" },
+        { value: "REJECTED", label: "Rejected" },
+        { value: "BORROWED", label: "Borrowed" },
+        { value: "RETURNED", label: "Returned" },
+        { value: "CANCELLED", label: "Cancelled" },
+    ];
+
+const statusConfig: Record<
+    BorrowStatus,
+    { label: string; className: string; dot: string }
+> = {
+    PENDING: {
+        label: "Pending",
+        className:
+            "text-amber-500 bg-amber-500/10 border-amber-500/20",
+        dot: "bg-amber-500",
+    },
+    APPROVED: {
+        label: "Approved",
+        className:
+            "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+        dot: "bg-emerald-500",
+    },
+    REJECTED: {
+        label: "Rejected",
+        className:
+            "text-red-500 bg-red-500/10 border-red-500/20",
+        dot: "bg-red-500",
+    },
+    BORROWED: {
+        label: "Borrowed",
+        className:
+            "text-blue-500 bg-blue-500/10 border-blue-500/20",
+        dot: "bg-blue-500",
+    },
+    RETURNED: {
+        label: "Returned",
+        className:
+            "text-green-500 bg-green-500/10 border-green-500/20",
+        dot: "bg-green-500",
+    },
+    CANCELLED: {
+        label: "Cancelled",
+        className:
+            "text-gray-500 bg-gray-500/10 border-gray-500/20",
+        dot: "bg-gray-500",
+    },
+};
+
+const formatDate = (date?: string | null) => {
+    if (!date) return null;
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return null;
+
+    return new Intl.DateTimeFormat("en-US", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    }).format(parsedDate);
+};
+
+const getDaysLeft = (dueDate?: string | null) => {
+    if (!dueDate) return null;
+
+    const due = new Date(dueDate);
+
+    if (Number.isNaN(due.getTime())) return null;
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+
+    return Math.ceil(
+        (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    );
+};
+
+const BorrowedBooks = ({ requests, error }: Props) => {
+    const [activeFilter, setActiveFilter] = useState<
+        "ALL" | BorrowStatus
+    >("ALL");
+
     const shouldReduceMotion = useReducedMotion();
 
-    const cardVariants = {
-        hidden: {
-            opacity: 0,
-            y: shouldReduceMotion ? 0 : 24,
-        },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: shouldReduceMotion ? 0 : 0.45,
-                ease: "easeOut" as const,
-            },
-        },
-    };
+    const counts = useMemo(() => {
+        const result: Record<"ALL" | BorrowStatus, number> = {
+            ALL: requests.length,
+            PENDING: 0,
+            APPROVED: 0,
+            REJECTED: 0,
+            BORROWED: 0,
+            RETURNED: 0,
+            CANCELLED: 0,
+        };
 
-    const scrollToLastBook = () => {
-        swiperRef.current?.swiper?.slideTo(books.length - 1);
-    };
+        requests.forEach((request) => {
+            result[request.status]++;
+        });
 
-    const renderBookDetails = (isMobile = false) => (
-        <>
-            <div
-                className={`relative overflow-hidden flex justify-center items-center rounded-xl border border-[#E7C9A5]/15 bg-gradient-to-br from-[#E7C9A5]/20 via-[#E7C9A5]/10 to-transparent ${isMobile ? "py-7 px-5" : "py-7 px-6"
-                    }`}
-            >
-                <div className="absolute w-28 h-28 rounded-full bg-[#E7C9A5]/10 blur-2xl" />
+        return result;
+    }, [requests]);
 
-                <Image
-                    src={imagesAddresses.images.book1}
-                    alt="The Origin book cover"
-                    width={120}
-                    height={120}
-                    className="relative z-10 object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
-                />
-            </div>
+    const filteredRequests = useMemo(() => {
+        if (activeFilter === "ALL") return requests;
 
-            <div className={`flex flex-col gap-1 ${isMobile ? "text-center" : ""}`}>
-                <p className="text-[#F8F2E6] dark:text-[#17130F] font-semibold text-lg md:text-xl tracking-tight">
-                    The Origin
-                </p>
-                <p className="text-[#B8AA96] dark:text-[#75634E] text-sm md:text-base">
-                    By Dan Brown
-                </p>
-            </div>
+        return requests.filter(
+            (request) => request.status === activeFilter
+        );
+    }, [requests, activeFilter]);
 
-            <div className={`flex ${isMobile ? "justify-center" : ""}`}>
-                <span className="text-xs font-medium tracking-wide text-[#E7C9A5] dark:text-[#8B642D] bg-[#E7C9A5]/10 dark:bg-[#A87938]/10 border border-[#E7C9A5]/15 dark:border-[#A87938]/15 px-3 py-1.5 rounded-full">
-                    Thriller / Mystery
-                </span>
-            </div>
+    const renderRequestDates = (request: BorrowRequest) => {
+        const requestedDate = formatDate(
+            request.requestedAt || request.createdAt
+        );
 
-            <div
-                className={`flex gap-2 items-center text-sm ${isMobile ? "justify-center" : ""
-                    }`}
-            >
-                <Image
-                    src={imagesAddresses.icons.greenBook}
-                    alt=""
-                    width={16}
-                    height={16}
-                />
-                <p className="text-[#B8AA96] dark:text-[#75634E]">
-                    Borrowed on Dec 31
-                </p>
-            </div>
+        const approvedDate = formatDate(request.approvedAt);
+        const borrowedDate = formatDate(request.borrowedAt);
+        const dueDate = formatDate(request.dueDate);
+        const returnedDate = formatDate(request.returnedAt);
 
-            <div className="flex justify-between items-center gap-3 pt-3 border-t border-white/10 dark:border-[#17130F]/10">
-                <div className="flex gap-2 items-center min-w-0">
-                    <Image
-                        src={imagesAddresses.icons.calender}
-                        alt=""
-                        width={16}
-                        height={16}
-                    />
-                    <p className="text-[#E7C9A5] dark:text-[#8B642D] text-xs sm:text-sm font-medium">
-                        04 days left to due
-                    </p>
+        const daysLeft = getDaysLeft(request.dueDate);
+
+        return (
+            <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                        Requested on
+                    </span>
+                    <span className="text-xs font-medium text-[#E7C9A5] dark:text-[#8B642D]">
+                        {requestedDate || "—"}
+                    </span>
                 </div>
 
-                <button
-                    type="button"
-                    aria-label="Book options"
-                    className="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg border border-[#E7C9A5]/15 dark:border-[#A87938]/20 hover:bg-[#E7C9A5]/10 dark:hover:bg-[#A87938]/10 transition-colors duration-200"
-                >
-                    <Image
-                        src={imagesAddresses.icons.list}
-                        alt=""
-                        width={20}
-                        height={20}
-                    />
-                </button>
+                {approvedDate && (
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            Approved on
+                        </span>
+                        <span className="text-xs font-medium text-[#B8AA96] dark:text-[#75634E]">
+                            {approvedDate}
+                        </span>
+                    </div>
+                )}
+
+                {borrowedDate && (
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            Borrowed on
+                        </span>
+                        <span className="text-xs font-medium text-[#B8AA96] dark:text-[#75634E]">
+                            {borrowedDate}
+                        </span>
+                    </div>
+                )}
+
+                {dueDate && (
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            Due date
+                        </span>
+                        <span
+                            className={`text-xs font-semibold ${daysLeft !== null && daysLeft < 0
+                                    ? "text-red-500"
+                                    : daysLeft !== null && daysLeft <= 3
+                                        ? "text-amber-500"
+                                        : "text-emerald-500"
+                                }`}
+                        >
+                            {dueDate}
+                        </span>
+                    </div>
+                )}
+
+                {returnedDate && (
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            Returned on
+                        </span>
+                        <span className="text-xs font-medium text-emerald-500">
+                            {returnedDate}
+                        </span>
+                    </div>
+                )}
+
+                {request.status === "BORROWED" &&
+                    daysLeft !== null && (
+                        <div
+                            className={`mt-1 rounded-lg px-3 py-2 text-xs font-medium ${daysLeft < 0
+                                    ? "bg-red-500/10 text-red-500"
+                                    : daysLeft <= 3
+                                        ? "bg-amber-500/10 text-amber-500"
+                                        : "bg-emerald-500/10 text-emerald-500"
+                                }`}
+                        >
+                            {daysLeft < 0
+                                ? `${Math.abs(daysLeft)} days overdue`
+                                : daysLeft === 0
+                                    ? "Due today"
+                                    : `${daysLeft} days left to return`}
+                        </div>
+                    )}
             </div>
-        </>
-    );
+        );
+    };
 
     return (
-        <section className="w-full mt-8 flex flex-col gap-5 md:gap-7">
-            {/* Section heading */}
-            <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="flex items-center justify-between gap-4"
-            >
-                <div className="flex flex-col gap-2">
-                    <span className="text-[#E7C9A5] dark:text-[#8B642D] text-[10px] sm:text-xs font-semibold tracking-[0.25em] uppercase">
-                        YOUR COLLECTION
-                    </span>
+        <section className="w-full mt-8 flex flex-col gap-6 md:gap-8">
+            {/* Heading */}
+            <div className="flex flex-col gap-2">
+                <span className="text-[#E7C9A5] dark:text-[#8B642D] text-[10px] sm:text-xs font-semibold tracking-[0.25em] uppercase">
+                    YOUR ACTIVITY
+                </span>
 
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-[#F8F2E6] dark:text-[#17130F] font-semibold text-2xl md:text-3xl tracking-tight">
-                        Borrowed books
+                        Borrowing requests
                     </h2>
+
+                    <span className="text-sm text-[#B8AA96] dark:text-[#75634E]">
+                        {requests.length} total requests
+                    </span>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-2">
+                <p className="text-sm text-[#B8AA96] dark:text-[#75634E]">
+                    Track all your borrowing requests and their current status.
+                </p>
+            </div>
+
+            {/* Statistics */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {(
+                    [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED",
+                        "BORROWED",
+                        "RETURNED",
+                        "CANCELLED",
+                    ] as BorrowStatus[]
+                ).map((status) => (
                     <button
+                        key={status}
                         type="button"
-                        aria-label="Go to last borrowed book"
-                        onClick={scrollToLastBook}
-                        className="w-11 h-11 rounded-full border border-[#E7C9A5]/20 dark:border-[#A87938]/25 flex items-center justify-center hover:bg-[#E7C9A5]/10 dark:hover:bg-[#A87938]/10 hover:border-[#E7C9A5]/50 transition-all duration-300"
+                        onClick={() => setActiveFilter(status)}
+                        className={`flex flex-col gap-2 p-3 sm:p-4 rounded-xl border text-left transition-all duration-200 ${activeFilter === status
+                                ? "border-[#E7C9A5]/50 dark:border-[#A87938]/50 bg-[#E7C9A5]/10 dark:bg-[#A87938]/10"
+                                : "border-white/[0.08] dark:border-[#A87938]/15 bg-[#171614] dark:bg-[#FBF7EF] hover:border-[#E7C9A5]/30 dark:hover:border-[#A87938]/30"
+                            }`}
                     >
-                        <Image
-                            src={imagesAddresses.icons.arrowRightYellow2}
-                            alt=""
-                            width={20}
-                            height={20}
-                            className="dark:hidden"
-                        />
-                        <Image
-                            src={imagesAddresses.icons.arrowRightYellow}
-                            alt=""
-                            width={20}
-                            height={20}
-                            className="hidden dark:block"
-                        />
-                    </button>
-                </div>
-            </motion.div>
-
-            {/* Desktop / tablet slider */}
-            <div className="hidden sm:block">
-                <Swiper
-                    ref={swiperRef}
-                    modules={[Navigation]}
-                    spaceBetween={18}
-                    navigation={{
-                        nextEl: ".custom-next",
-                        prevEl: ".custom-prev",
-                    }}
-                    breakpoints={{
-                        500: { slidesPerView: 2 },
-                        768: { slidesPerView: 3 },
-                        1024: { slidesPerView: 4 },
-                        1280: { slidesPerView: 5 },
-                    }}
-                    className="!pb-4"
-                >
-                    {books.map((item, index) => (
-                        <SwiperSlide key={item} className="!h-auto">
-                            <motion.div
-                                variants={cardVariants}
-                                initial="hidden"
-                                animate="visible"
-                                transition={{
-                                    delay: shouldReduceMotion ? 0 : index * 0.07,
-                                }}
-                                whileHover={
-                                    shouldReduceMotion
-                                        ? undefined
-                                        : { y: -5, transition: { duration: 0.25 } }
-                                }
-                                className="group relative h-full flex flex-col gap-4 p-4 md:p-5 overflow-hidden rounded-2xl border border-white/[0.08] dark:border-[#A87938]/15 bg-[#171614] dark:bg-[#FBF7EF] shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:border-[#E7C9A5]/35 dark:hover:border-[#A87938]/35 transition-colors duration-300"
-                            >
-                                <div className="absolute -top-16 -right-16 w-32 h-32 rounded-full bg-[#E7C9A5]/[0.06] dark:bg-[#A87938]/[0.06] blur-2xl pointer-events-none" />
-                                {renderBookDetails()}
-                            </motion.div>
-                        </SwiperSlide>
-                    ))}
-                </Swiper>
-            </div>
-
-            {/* Mobile cards */}
-            <div className="sm:hidden grid grid-cols-1 gap-4 py-1">
-                <AnimatePresence initial={false}>
-                    {books.slice(0, visibleCount).map((item, index) => (
-                        <motion.div
-                            key={item}
-                            layout={!shouldReduceMotion}
-                            variants={cardVariants}
-                            initial="hidden"
-                            animate="visible"
-                            exit={{
-                                opacity: 0,
-                                y: shouldReduceMotion ? 0 : -10,
-                                transition: { duration: 0.2 },
-                            }}
-                            transition={{
-                                delay: shouldReduceMotion ? 0 : index * 0.06,
-                                layout: { duration: 0.3 },
-                            }}
-                            whileTap={
-                                shouldReduceMotion ? undefined : { scale: 0.985 }
-                            }
-                            className="group relative flex flex-col gap-4 p-4 overflow-hidden rounded-2xl border border-white/[0.08] dark:border-[#A87938]/15 bg-[#171614] dark:bg-[#FBF7EF] shadow-[0_8px_30px_rgba(0,0,0,0.12)]"
+                        <span
+                            className={`text-2xl font-semibold ${status === "PENDING"
+                                    ? "text-amber-500"
+                                    : status === "APPROVED" ||
+                                        status === "RETURNED"
+                                        ? "text-emerald-500"
+                                        : status === "REJECTED"
+                                            ? "text-red-500"
+                                            : status === "BORROWED"
+                                                ? "text-blue-500"
+                                                : "text-gray-500"
+                                }`}
                         >
-                            <div className="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-[#E7C9A5]/[0.06] dark:bg-[#A87938]/[0.06] blur-2xl pointer-events-none" />
-                            {renderBookDetails(true)}
-                        </motion.div>
-                    ))}
-                </AnimatePresence>
+                            {counts[status]}
+                        </span>
+
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            {statusConfig[status].label}
+                        </span>
+                    </button>
+                ))}
             </div>
 
-            {/* Show more / less */}
-            <div className="w-full flex sm:hidden pt-1">
-                {visibleCount < books.length ? (
-                    <>
-                        <CustomButton
-                            text="Show more"
-                            iconAddress={imagesAddresses.icons.arrowDown}
-                            iconPosition="left"
-                            color="yellow"
-                            containerClassName="!w-full cursor-pointer dark:hidden"
-                            onClick={() => setVisibleCount(books.length)}
-                        />
-                        <CustomButton
-                            text="Show more"
-                            iconAddress={imagesAddresses.icons.arrowDownWhite}
-                            iconPosition="left"
-                            color="yellow"
-                            containerClassName="!w-full cursor-pointer hidden dark:flex"
-                            onClick={() => setVisibleCount(books.length)}
-                        />
-                    </>
-                ) : (
-                    <>
-                        <CustomButton
-                            text="Show less"
-                            iconAddress={imagesAddresses.icons.arrowUp}
-                            iconPosition="left"
-                            color="yellow"
-                            containerClassName="!w-full cursor-pointer dark:hidden"
-                            onClick={() => setVisibleCount(INITIAL_COUNT)}
-                        />
-                        <CustomButton
-                            text="Show less"
-                            iconAddress={imagesAddresses.icons.arrowUpWhite}
-                            iconPosition="left"
-                            color="yellow"
-                            containerClassName="!w-full cursor-pointer hidden dark:flex"
-                            onClick={() => setVisibleCount(INITIAL_COUNT)}
-                        />
-                    </>
-                )}
+            {/* Filters */}
+            <div className="flex flex-col gap-3">
+                <h3 className="text-sm font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                    Filter requests
+                </h3>
+
+                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    {filters.map((filter) => (
+                        <button
+                            key={filter.value}
+                            type="button"
+                            onClick={() =>
+                                setActiveFilter(filter.value)
+                            }
+                            className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all duration-200 ${activeFilter === filter.value
+                                    ? "bg-[#E7C9A5] text-[#171614] border-[#E7C9A5] dark:bg-[#A87938] dark:border-[#A87938] dark:text-white"
+                                    : "border-white/10 dark:border-[#A87938]/20 text-[#B8AA96] dark:text-[#75634E] hover:border-[#E7C9A5]/40 dark:hover:border-[#A87938]/40"
+                                }`}
+                        >
+                            {filter.label}
+
+                            <span
+                                className={`min-w-5 h-5 px-1 rounded-full flex items-center justify-center text-[10px] ${activeFilter === filter.value
+                                        ? "bg-black/10"
+                                        : "bg-white/10 dark:bg-black/5"
+                                    }`}
+                            >
+                                {counts[filter.value]}
+                            </span>
+                        </button>
+                    ))}
+                </div>
             </div>
+
+            {/* Error */}
+            {error && (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500">
+                    {error}
+                </div>
+            )}
+
+            {/* Requests */}
+            {!error && (
+                <>
+                    <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                            {activeFilter === "ALL"
+                                ? "All requests"
+                                : `${statusConfig[activeFilter].label} requests`}
+                        </h3>
+
+                        <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                            {filteredRequests.length} results
+                        </span>
+                    </div>
+
+                    {filteredRequests.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            <AnimatePresence mode="popLayout">
+                                {filteredRequests.map(
+                                    (request, index) => {
+                                        const status =
+                                            statusConfig[request.status];
+
+                                        const book = request.book;
+
+                                        return (
+                                            <motion.article
+                                                key={request._id}
+                                                layout={!shouldReduceMotion}
+                                                initial={
+                                                    shouldReduceMotion
+                                                        ? false
+                                                        : {
+                                                            opacity: 0,
+                                                            y: 15,
+                                                        }
+                                                }
+                                                animate={{
+                                                    opacity: 1,
+                                                    y: 0,
+                                                }}
+                                                exit={{
+                                                    opacity: 0,
+                                                    y: -10,
+                                                }}
+                                                transition={{
+                                                    duration: shouldReduceMotion
+                                                        ? 0
+                                                        : 0.3,
+                                                    delay: shouldReduceMotion
+                                                        ? 0
+                                                        : index * 0.04,
+                                                }}
+                                                className="group relative overflow-hidden flex flex-col gap-4 p-4 sm:p-5 rounded-2xl border border-white/[0.08] dark:border-[#A87938]/15 bg-[#171614] dark:bg-[#FBF7EF] shadow-[0_8px_30px_rgba(0,0,0,0.12)]"
+                                            >
+                                                <div className="absolute -top-16 -right-16 w-32 h-32 rounded-full bg-[#E7C9A5]/[0.06] dark:bg-[#A87938]/[0.06] blur-2xl pointer-events-none" />
+
+                                                {/* Book information */}
+                                                <div className="relative flex gap-4">
+                                                    <div className="relative shrink-0 w-24 h-32 sm:w-28 sm:h-36 rounded-xl overflow-hidden bg-[#E7C9A5]/10 dark:bg-[#A87938]/10">
+                                                        <Image
+                                                            src={
+                                                                book?.bookImage ||
+                                                                imagesAddresses.images.book1
+                                                            }
+                                                            alt={
+                                                                book?.title ||
+                                                                "Book cover"
+                                                            }
+                                                            fill
+                                                            sizes="112px"
+                                                            className="object-contain p-2"
+                                                        />
+                                                    </div>
+
+                                                    <div className="flex flex-1 min-w-0 flex-col gap-2">
+                                                        <span className="text-[10px] text-[#B8AA96] dark:text-[#75634E] tracking-wider">
+                                                            REQUEST #
+                                                            {request.id}
+                                                        </span>
+
+                                                        <h4 className="text-[#F8F2E6] dark:text-[#17130F] font-semibold text-base sm:text-lg line-clamp-2">
+                                                            {book?.title ||
+                                                                "Unknown book"}
+                                                        </h4>
+
+                                                        <p className="text-xs sm:text-sm text-[#B8AA96] dark:text-[#75634E]">
+                                                            By{" "}
+                                                            {book?.author ||
+                                                                "Unknown author"}
+                                                        </p>
+
+                                                        {book?.genre && (
+                                                            <span className="text-[10px] text-[#E7C9A5] dark:text-[#8B642D]">
+                                                                {Array.isArray(
+                                                                    book.genre
+                                                                )
+                                                                    ? book.genre.join(
+                                                                        " / "
+                                                                    )
+                                                                    : book.genre}
+                                                            </span>
+                                                        )}
+
+                                                        <div className="mt-auto">
+                                                            <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                                                                Quantity:{" "}
+                                                                <strong className="text-[#E7C9A5] dark:text-[#8B642D]">
+                                                                    {
+                                                                        request.quantity
+                                                                    }
+                                                                </strong>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Status */}
+                                                <div className="flex items-center justify-between gap-3 border-t border-white/10 dark:border-[#17130F]/10 pt-4">
+                                                    <span className="text-xs text-[#B8AA96] dark:text-[#75634E]">
+                                                        Current status
+                                                    </span>
+
+                                                    <span
+                                                        className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium ${status.className}`}
+                                                    >
+                                                        <span
+                                                            className={`w-1.5 h-1.5 rounded-full ${status.dot}`}
+                                                        />
+                                                        {status.label}
+                                                    </span>
+                                                </div>
+
+                                                {/* Dates */}
+                                                <div className="border-t border-white/10 dark:border-[#17130F]/10 pt-4">
+                                                    {renderRequestDates(
+                                                        request
+                                                    )}
+                                                </div>
+
+                                                {/* Rejection reason */}
+                                                {request.status ===
+                                                    "REJECTED" &&
+                                                    request.rejectedReason && (
+                                                        <div className="rounded-xl border border-red-500/15 bg-red-500/[0.06] p-3">
+                                                            <p className="text-xs font-semibold text-red-500 mb-1">
+                                                                Rejection reason
+                                                            </p>
+
+                                                            <p className="text-xs leading-6 text-[#B8AA96] dark:text-[#75634E] break-words">
+                                                                {
+                                                                    request.rejectedReason
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    )}
+
+                                                {request.status ===
+                                                    "PENDING" && (
+                                                        <div className="rounded-lg bg-amber-500/[0.07] p-3">
+                                                            <p className="text-xs leading-5 text-amber-500">
+                                                                Your request is
+                                                                waiting for
+                                                                administrator
+                                                                approval.
+                                                            </p>
+                                                        </div>
+                                                    )}
+
+                                                {request.status ===
+                                                    "APPROVED" && (
+                                                        <div className="rounded-lg bg-emerald-500/[0.07] p-3">
+                                                            <p className="text-xs leading-5 text-emerald-500">
+                                                                Your request
+                                                                has been
+                                                                approved. You
+                                                                can collect
+                                                                your book from
+                                                                the library.
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                            </motion.article>
+                                        );
+                                    }
+                                )}
+                            </AnimatePresence>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center gap-4 py-16 px-4 rounded-2xl border border-dashed border-white/10 dark:border-[#A87938]/20">
+                            <Image
+                                src={imagesAddresses.images.book1}
+                                alt="No borrow requests"
+                                width={75}
+                                height={75}
+                                className="opacity-40 grayscale"
+                            />
+
+                            <div className="text-center flex flex-col gap-2">
+                                <h3 className="text-[#F8F2E6] dark:text-[#17130F] font-semibold">
+                                    No requests found
+                                </h3>
+
+                                <p className="text-sm text-[#B8AA96] dark:text-[#75634E]">
+                                    {activeFilter === "ALL"
+                                        ? "You haven't submitted any borrowing requests yet."
+                                        : `You don't have any ${statusConfig[activeFilter].label.toLowerCase()} requests.`}
+                                </p>
+                            </div>
+
+                            {activeFilter !== "ALL" && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setActiveFilter("ALL")
+                                    }
+                                    className="text-sm text-[#E7C9A5] dark:text-[#8B642D] font-medium hover:underline"
+                                >
+                                    View all requests
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </>
+            )}
         </section>
     );
 };
