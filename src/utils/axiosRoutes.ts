@@ -11,6 +11,7 @@ export const Axios_Route = {
     downloadBookPdf: 'api/allBook/downloadPdf',
     addReview: '/api/review/addReview',
     getAllReviews: '/api/review/getAll',
+    topRated: '/api/review/top-rated',
     updateProfile: "api/auth/update-profile",
     forgetPassword: "api/auth/forgetPassword",
     resetPassword: "api/auth/updatePassword",

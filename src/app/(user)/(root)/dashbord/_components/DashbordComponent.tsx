@@ -1,4 +1,3 @@
-
 "use client";
 
 import BookFeature from "@/app/(user)/(root)/_components/BookFeature";
@@ -24,12 +23,21 @@ type Book = {
     __v?: number;
 };
 
+type TopRatedBook = Book & {
+    averageRating: number;
+    totalReviews: number;
+};
+
 interface Props {
     data: Book[];
+    topRatedBooks: TopRatedBook[];
     totalPages?: number;
 }
 
-const DashbordComponent = ({ data: latestook }: Props) => {
+const DashbordComponent = ({
+    data: latestook,
+    topRatedBooks,
+}: Props) => {
 
     const [data, setData] = useState<BookFeatureProps[]>([]);
 
@@ -74,6 +82,25 @@ const DashbordComponent = ({ data: latestook }: Props) => {
         availableCopies: book.totalNumberOfBooks,
         description: book.description,
         rating: 0,
+        Genre: book.genre,
+        bookImg: book.bookImage,
+        totalBooks: book.totalNumberOfBooks,
+        availableBooks: book.totalNumberOfBooks,
+        videoUrl: book.bookVideo,
+        summary: book.description,
+    }));
+
+    const topRatedBooksData: BookFeatureProps[] = topRatedBooks.map((book) => ({
+        id: String(book.id),
+        title: book.title,
+        author: book.author,
+        genre: book.genre,
+        coverUrl: book.bookImage,
+        coverColor: book.bookPrimaryColor,
+        totalCopies: book.totalNumberOfBooks,
+        availableCopies: book.totalNumberOfBooks,
+        description: book.description,
+        rating: book.averageRating,
         Genre: book.genre,
         bookImg: book.bookImage,
         totalBooks: book.totalNumberOfBooks,
@@ -128,8 +155,10 @@ const DashbordComponent = ({ data: latestook }: Props) => {
             <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-4 pb-16 pt-12 sm:gap-20 sm:px-8 sm:pt-16 md:px-10 md:pb-20 lg:pt-20">
                 {sections.map((section) => {
                     if (
-                        section.id === "new-arrivals" &&
-                        latestBooksData.length === 0
+                        (section.id === "new-arrivals" &&
+                            latestBooksData.length === 0) ||
+                        (section.id === "top-rated" &&
+                            topRatedBooksData.length === 0)
                     ) {
                         return null;
                     }
@@ -170,7 +199,9 @@ const DashbordComponent = ({ data: latestook }: Props) => {
                                     data={
                                         section.id === "new-arrivals"
                                             ? latestBooksData
-                                            : data
+                                            : section.id === "top-rated"
+                                                ? topRatedBooksData
+                                                : data
                                     }
                                 />
                             </div>
