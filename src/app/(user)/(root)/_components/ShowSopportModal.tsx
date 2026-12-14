@@ -16,7 +16,7 @@ const ShowSopportModal = () => {
 
             <button
                 type="button"
-                className="fixed bottom-8 right-6 z-[1000] flex size-14 items-center justify-center rounded-full border-2 border-gold200 bg-gold100 p-2 shadow-2xl transition-all duration-300 hover:scale-110 animate-supportPop"
+                className="fixed bottom-8 right-6 z-[999] flex size-14 items-center justify-center rounded-full border-2 border-gold200 bg-gold100 p-2 shadow-2xl transition-all duration-300 hover:scale-110 animate-supportPop"
                 onClick={() => setShowModal((prev) => !prev)}
                 title="Click for assistance"
                 aria-label="Open support"

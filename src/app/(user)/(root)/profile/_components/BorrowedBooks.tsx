@@ -509,7 +509,7 @@ const BorrowedBooks = ({ requests, error }: Props) => {
                                                 {request.status ===
                                                     "REJECTED" &&
                                                     request.rejectedReason && (
-                                                        <div className="rounded-xl border border-red-500/15 bg-red-500/[0.06] p-3">
+                                                        <div className="rounded-xl flex justify-between border border-red-500/15 bg-red-500/[0.06] p-3">
                                                             <p className="text-xs font-semibold text-red-500 mb-1">
                                                                 Rejection reason
                                                             </p>

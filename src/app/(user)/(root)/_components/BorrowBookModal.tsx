@@ -105,72 +105,72 @@ const BorrowBookModal = ({
         }, shouldReduceMotion ? 0 : 220);
     };
 
-const onSubmit = async (data: FormValues) => {
-    if (isLoading || availableBooks <= 0) return;
+    const onSubmit = async (data: FormValues) => {
+        if (isLoading || availableBooks <= 0) return;
 
-    setIsLoading(true);
+        setIsLoading(true);
 
-    try {
-        const obj = {
-            apiRoute: Axios_Route.borrowCreate,
-            data: {
-                bookId,
-                quantity: Number(data.quantity),
-            },
-        };
+        try {
+            const obj = {
+                apiRoute: Axios_Route.borrowCreate,
+                data: {
+                    bookId,
+                    quantity: Number(data.quantity),
+                },
+            };
 
-        const response = await fetch("/api/post", {
-            method: AxiosMethodEnum.post,
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(obj),
-        });
+            const response = await fetch("/api/post", {
+                method: AxiosMethodEnum.post,
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(obj),
+            });
 
-        const res = await response.json();
-        const result = res?.response ?? res;
-        console.log("res",res)
+            const res = await response.json();
+            const result = res?.response ?? res;
+            console.log("res", res)
 
-        if (
-            !response.ok ||
-            res?.success === false ||
-            result?.success === false ||
-            result?.error
-        ) {
-            throw new Error(
-                result?.message ||
-                result?.detail ||
-                res?.message ||
-                "Failed to submit borrow request"
+            if (
+                !response.ok ||
+                res?.success === false ||
+                result?.success === false ||
+                result?.error
+            ) {
+                throw new Error(
+                    result?.message ||
+                    result?.detail ||
+                    res?.message ||
+                    "Failed to submit borrow request"
+                );
+            }
+
+            showToast(
+                "Borrow request submitted successfully",
+                "success"
             );
+
+            reset();
+            setIsClosing(true);
+
+            setTimeout(() => {
+                setShowBorrowModal(false);
+                router.refresh();
+            }, shouldReduceMotion ? 0 : 220);
+
+        } catch (error) {
+            console.error("Submit borrow request error:", error);
+
+            showToast(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong",
+                "error"
+            );
+        } finally {
+            setIsLoading(false);
         }
-
-        showToast(
-            "Borrow request submitted successfully",
-            "success"
-        );
-
-        reset();
-        setIsClosing(true);
-
-        setTimeout(() => {
-            setShowBorrowModal(false);
-            router.refresh();
-        }, shouldReduceMotion ? 0 : 220);
-
-    } catch (error) {
-        console.error("Submit borrow request error:", error);
-
-        showToast(
-            error instanceof Error
-                ? error.message
-                : "Something went wrong",
-            "error"
-        );
-    } finally {
-        setIsLoading(false);
-    }
-};
+    };
 
 
     const inputClassName = (hasError: boolean) =>
@@ -356,16 +356,17 @@ const onSubmit = async (data: FormValues) => {
 
                             {/* Form */}
                             <form
-                                className="flex flex-col gap-2.5"
+                                className="w-full"
                                 onSubmit={handleSubmit(onSubmit)}
                                 noValidate
                             >
-                                {/* Name and quantity */}
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.3fr_0.7fr]">
-                                    <div className="flex min-w-0 flex-col">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+
+                                    {/* Quantity */}
+                                    <div className="min-w-0 flex-1">
                                         <label
                                             htmlFor="borrow-quantity"
-                                            className="mb-1.5 text-xs font-medium text-stone-300 dark:text-[#766856]"
+                                            className="mb-1.5 block text-xs font-medium text-stone-300 dark:text-[#766856]"
                                         >
                                             Quantity
                                         </label>
@@ -399,34 +400,28 @@ const onSubmit = async (data: FormValues) => {
                                             {errors.quantity?.message}
                                         </p>
                                     </div>
-                                </div>
 
-                                {/* Availability warning */}
-                                {!isAvailable && (
-                                    <div className="rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2">
-                                        <p className="text-xs text-red-400">
-                                            No copies are currently available to borrow.
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* Actions */}
-                                <div className="mt-1 flex flex-col-reverse gap-2 border-t border-white/10 pt-3 dark:border-[#B88A4B]/20 sm:flex-row sm:justify-end">
-                                    <div
-                                        className={`w-full sm:w-auto ${!isAvailable || isSubmitting
-                                            ? "pointer-events-none opacity-60"
-                                            : ""
-                                            }`}
-                                    >
+                                    {/* Submit Button */}
+                                    <div className="w-full shrink-0 pt-0 sm:w-auto sm:pt-[23px]">
                                         <CustomButton
-                                            text={isSubmitting ? "Submitting..." : "Submit Request"}
+                                            text={isLoading ? "Submitting..." : "Submit Request"}
                                             color="yellow"
                                             type="submit"
                                             containerClassName="w-full cursor-pointer sm:!w-fit sm:!px-7"
                                         />
                                     </div>
                                 </div>
+
+                                {/* Availability warning */}
+                                {!isAvailable && (
+                                    <div className="mt-2 rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2">
+                                        <p className="text-xs text-red-400">
+                                            No copies are currently available to borrow.
+                                        </p>
+                                    </div>
+                                )}
                             </form>
+
                         </div>
                     </motion.div>
                 </motion.div>
