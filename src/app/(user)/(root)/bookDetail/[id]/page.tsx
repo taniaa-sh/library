@@ -19,6 +19,12 @@ interface Review {
     updatedAt: string;
 }
 
+interface RelatedBooksResponse {
+    success: boolean;
+    count: number;
+    data: Book[];
+}
+
 interface Book {
     _id: string;
     id: number;
@@ -57,6 +63,23 @@ const fetchBookDetails = async (id: string): Promise<Book> => {
     });
 };
 
+const fetchRelatedBooks = async (bookId: number): Promise<Book[]> => {
+    try {
+        const response = await fetchData<undefined, RelatedBooksResponse>({
+            baseUrl: process.env.NEXT_PUBLIC_BASE_URL!,
+            apiRoute: `${Axios_Route.relatedBooks}/${bookId}`,
+            method: AxiosMethodEnum.get,
+        });
+
+        return response?.success && Array.isArray(response.data)
+            ? response.data
+            : [];
+    } catch (error) {
+        console.error("Failed to fetch related books:", error);
+        return [];
+    }
+};
+
 export default async function BookDetailPage({ params }: Props) {
     const { id } = await params;
 
@@ -72,13 +95,19 @@ export default async function BookDetailPage({ params }: Props) {
         notFound();
     }
 
-    const reviewsData = await fetchReviews(bookData.id);
+    const [reviewsData, relatedBooks] = await Promise.all([
+        fetchReviews(bookData.id),
+        fetchRelatedBooks(bookData.id),
+    ]);
+
+    console.log("relatedBooks", relatedBooks)
 
     return (
         <BookDetailClient
             bookId={bookData.id}
             data={reviewsData}
             book={bookData}
+            relatedBooks={relatedBooks}
         />
     );
 }

@@ -47,14 +47,14 @@ interface BookDetailClientProps {
     bookId: number;
     data: Review[];
     book: Book;
+    relatedBooks: Book[];
 }
-
-const SIMILAR_BOOKS = [3, 2, 4, 5, 6, 7];
 
 const BookDetailClient = ({
     bookId,
     data: reviewsData,
     book,
+    relatedBooks
 }: BookDetailClientProps) => {
 
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -590,107 +590,139 @@ const BookDetailClient = ({
                                         <p className={sectionEyebrowClass}>
                                             Keep exploring
                                         </p>
+
                                         <h2 className={sectionTitleClass}>
                                             Similar books
                                         </h2>
+
                                         <p className={`text-sm leading-6 ${secondaryTextClass}`}>
-                                            More stories and ideas to discover.
+                                            More books from the {book.genre} genre.
                                         </p>
                                     </div>
 
-                                    <div className="hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-3">
-                                        {SIMILAR_BOOKS.map((num, index) => {
-                                            const key =
-                                                `book${num}` as keyof typeof imagesAddresses.images;
-
-                                            return (
-                                                <motion.div
-                                                    key={num}
-                                                    initial={
-                                                        shouldReduceMotion
-                                                            ? false
-                                                            : { opacity: 0, y: 14 }
-                                                    }
-                                                    whileInView={{ opacity: 1, y: 0 }}
-                                                    viewport={{ once: true }}
-                                                    transition={{
-                                                        duration: shouldReduceMotion ? 0 : 0.35,
-                                                        delay: shouldReduceMotion ? 0 : index * 0.05,
-                                                    }}
-                                                    whileHover={
-                                                        shouldReduceMotion
-                                                            ? undefined
-                                                            : { y: -4 }
-                                                    }
-                                                    className="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#171614] p-2 transition-colors hover:border-[#E7C9A5]/35 dark:border-[#A87938]/15 dark:bg-[#FBF7EF] dark:hover:border-[#A87938]/40"
-                                                >
-                                                    <div className="-ml-10 overflow-hidden">
-                                                        <Image
-                                                            src={imagesAddresses.images[key]}
-                                                            alt={`Similar book ${num}`}
-                                                            width={200}
-                                                            height={260}
-                                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                        />
-                                                    </div>
-
-                                                    <div className="mt-2 flex items-center justify-center gap-1.5 py-1">
-                                                        <span className="text-[10px] font-medium text-[#B8AA96] dark:text-[#75634E]">
-                                                            Explore book
-                                                        </span>
-                                                        <span className="text-xs text-[#E7C9A5] dark:text-[#8B642D]">
-                                                            ↗
-                                                        </span>
-                                                    </div>
-                                                </motion.div>
-                                            );
-                                        })}
-                                    </div>
-
-                                    <div className="w-full min-w-0 overflow-hidden md:hidden">
-                                        <Swiper
-                                            modules={[Autoplay]}
-                                            autoplay={{
-                                                delay: 2800,
-                                                disableOnInteraction: false,
-                                                pauseOnMouseEnter: true,
-                                            }}
-                                            loop={SIMILAR_BOOKS.length > 2}
-                                            spaceBetween={12}
-                                            slidesPerView="auto"
-                                            speed={500}
-                                            className="similar-books-swiper w-full"
-                                        >
-                                            {SIMILAR_BOOKS.map((num) => {
-                                                const key =
-                                                    `book${num}` as keyof typeof imagesAddresses.images;
-
-                                                return (
-                                                    <SwiperSlide
-                                                        key={num}
-                                                        className="!w-[140px] !shrink-0 sm:!w-[160px]"
+                                    {relatedBooks.length > 0 ? (
+                                        <>
+                                            {/* Desktop */}
+                                            <div className="hidden grid-cols-2 gap-3 sm:grid">
+                                                {relatedBooks.map((relatedBook, index) => (
+                                                    <motion.a
+                                                        key={relatedBook._id}
+                                                        href={`/bookDetail/${relatedBook.id}`}
+                                                        initial={
+                                                            shouldReduceMotion
+                                                                ? false
+                                                                : { opacity: 0, y: 14 }
+                                                        }
+                                                        whileInView={{ opacity: 1, y: 0 }}
+                                                        viewport={{ once: true }}
+                                                        transition={{
+                                                            duration: shouldReduceMotion ? 0 : 0.35,
+                                                            delay: shouldReduceMotion ? 0 : index * 0.05,
+                                                        }}
+                                                        whileHover={
+                                                            shouldReduceMotion
+                                                                ? undefined
+                                                                : { y: -4 }
+                                                        }
+                                                        className="group overflow-hidden rounded-xl border border-white/[0.08] bg-[#171614] p-2 transition-colors hover:border-[#E7C9A5]/35 dark:border-[#A87938]/15 dark:bg-[#FBF7EF] dark:hover:border-[#A87938]/40"
                                                     >
-                                                        <div className="w-full overflow-hidden rounded-xl border border-[#A87938]/20 bg-[#171614] p-2 dark:bg-[#FBF7EF]">
-                                                            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg -ml-4">
-                                                                <Image
-                                                                    src={imagesAddresses.images[key]}
-                                                                    alt={`Similar book ${num}`}
-                                                                    width={200}
-                                                                    height={260}
-                                                                    className="h-full w-full object-cover"
-                                                                />
-                                                            </div>
+                                                        <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
+                                                            <Image
+                                                                src={relatedBook.bookImage}
+                                                                alt={relatedBook.title}
+                                                                fill
+                                                                sizes="(max-width: 768px) 50vw, 200px"
+                                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                            />
+                                                        </div>
 
-                                                            <p className="mt-2 truncate text-center text-[10px] text-[#B8AA96] dark:text-[#75634E]">
-                                                                Explore book ↗
+                                                        <div className="mt-2 flex flex-col gap-1 px-1 py-1">
+                                                            <h3 className="truncate text-xs font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                                                                {relatedBook.title}
+                                                            </h3>
+
+                                                            <p className="truncate text-[10px] text-[#B8AA96] dark:text-[#75634E]">
+                                                                {relatedBook.author}
                                                             </p>
                                                         </div>
-                                                    </SwiperSlide>
-                                                );
-                                            })}
-                                        </Swiper>
-                                    </div>
+                                                    </motion.a>
+                                                ))}
+                                            </div>
+
+                                            {/* Mobile */}
+                                            <div className="w-full min-w-0 overflow-hidden sm:hidden">
+                                                <Swiper
+                                                    modules={[Autoplay]}
+                                                    autoplay={{
+                                                        delay: 2800,
+                                                        disableOnInteraction: false,
+                                                        pauseOnMouseEnter: true,
+                                                    }}
+                                                    loop={relatedBooks.length > 2}
+                                                    spaceBetween={12}
+                                                    slidesPerView="auto"
+                                                    speed={500}
+                                                    className="similar-books-swiper w-full"
+                                                >
+                                                    {relatedBooks.map((relatedBook) => (
+                                                        <SwiperSlide
+                                                            key={relatedBook._id}
+                                                            className="!w-[140px] !shrink-0"
+                                                        >
+                                                            <a
+                                                                href={`/book/${relatedBook.id}`}
+                                                                className="block w-full overflow-hidden rounded-xl border border-[#A87938]/20 bg-[#171614] p-2 dark:bg-[#FBF7EF]"
+                                                            >
+                                                                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg">
+                                                                    <Image
+                                                                        src={relatedBook.bookImage}
+                                                                        alt={relatedBook.title}
+                                                                        fill
+                                                                        sizes="140px"
+                                                                        className="object-cover"
+                                                                    />
+                                                                </div>
+
+                                                                <div className="mt-2">
+                                                                    <p className="truncate text-center text-[11px] font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                                                                        {relatedBook.title}
+                                                                    </p>
+
+                                                                    <p className="mt-1 truncate text-center text-[10px] text-[#B8AA96] dark:text-[#75634E]">
+                                                                        {relatedBook.author}
+                                                                    </p>
+                                                                </div>
+                                                            </a>
+                                                        </SwiperSlide>
+                                                    ))}
+                                                </Swiper>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/[0.08] bg-[#171614] px-4 py-8 text-center dark:border-[#A87938]/15 dark:bg-[#FBF7EF]">
+                                            <Image
+                                                src={imagesAddresses.icons.serach}
+                                                alt=""
+                                                width={28}
+                                                height={28}
+                                                className="opacity-60 dark:hidden"
+                                            />
+
+                                            <Image
+                                                src={imagesAddresses.icons.searchLight}
+                                                alt=""
+                                                width={28}
+                                                height={28}
+                                                className="hidden opacity-60 dark:block"
+                                            />
+
+                                            <p className="text-xs leading-6 text-[#B8AA96] dark:text-[#75634E]">
+                                                No similar books available in this genre yet.
+                                            </p>
+                                        </div>
+                                    )}
                                 </motion.section>
+
 
                                 {/* PDF */}
                                 <motion.section
