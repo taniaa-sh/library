@@ -291,7 +291,7 @@ const SupportModal = ({ setShowSopportModal }: PropsType) => {
                                             height={21}
                                             alt=""
                                             className="dark:hidden"
-                                        /> */}
+                                        />
 
                                         <Image
                                             src={imagesAddresses.icons.support}
