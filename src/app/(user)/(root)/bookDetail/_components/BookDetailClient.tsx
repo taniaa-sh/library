@@ -633,7 +633,7 @@ const BookDetailClient = ({
                                                                 width={120}
                                                                 height={120}
                                                                 sizes="76px"
-                                                                className="transition-transform duration-500 group-hover:scale-105"
+                                                                className="transition-transform duration-500 group-hover:scale-105 -ml-2"
                                                             />
                                                         </div>
 
