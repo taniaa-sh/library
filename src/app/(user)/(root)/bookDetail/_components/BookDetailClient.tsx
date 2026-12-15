@@ -601,7 +601,8 @@ const BookDetailClient = ({
                                     </div>
 
                                     {relatedBooks.length > 0 ? (
-                                        <>
+                                        <div className="w-full min-w-0">
+
                                             {/* Desktop */}
                                             <div className="hidden grid-cols-2 gap-3 sm:grid">
                                                 {relatedBooks.map((relatedBook, index) => (
@@ -611,118 +612,162 @@ const BookDetailClient = ({
                                                         initial={
                                                             shouldReduceMotion
                                                                 ? false
-                                                                : { opacity: 0, y: 14 }
+                                                                : { opacity: 0, x: -12 }
                                                         }
-                                                        whileInView={{ opacity: 1, y: 0 }}
+                                                        whileInView={{ opacity: 1, x: 0 }}
                                                         viewport={{ once: true }}
                                                         transition={{
                                                             duration: shouldReduceMotion ? 0 : 0.35,
                                                             delay: shouldReduceMotion ? 0 : index * 0.05,
                                                         }}
                                                         whileHover={
-                                                            shouldReduceMotion
-                                                                ? undefined
-                                                                : { y: -4 }
+                                                            shouldReduceMotion ? undefined : { y: -3 }
                                                         }
-                                                        className="group overflow-hidden rounded-xl border border-white/[0.08] bg-[#171614] p-2 transition-colors hover:border-[#E7C9A5]/35 dark:border-[#A87938]/15 dark:bg-[#FBF7EF] dark:hover:border-[#A87938]/40"
+                                                        className="group flex min-w-0 gap-3 overflow-hidden rounded-xl border border-white/[0.07] bg-[#1D1B18] p-2 transition-all duration-300 hover:border-[#C69A55]/40 hover:bg-[#24211C] dark:border-[#A87938]/15 dark:bg-[#FFFDF8] dark:hover:border-[#A87938]/40 dark:hover:bg-[#F8F1E5]"
                                                     >
-                                                        <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
+                                                        {/* Cover */}
+                                                        <div className="relative aspect-[3/4] w-[76px] shrink-0 overflow-hidden rounded-lg bg-[#29251F] shadow-sm dark:bg-[#E9DFD0]">
                                                             <Image
                                                                 src={relatedBook.bookImage}
                                                                 alt={relatedBook.title}
-                                                                fill
-                                                                sizes="(max-width: 768px) 50vw, 200px"
-                                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                                width={120}
+                                                                height={120}
+                                                                sizes="76px"
+                                                                className="transition-transform duration-500 group-hover:scale-105"
                                                             />
                                                         </div>
 
-                                                        <div className="mt-2 flex flex-col gap-1 px-1 py-1">
-                                                            <h3 className="truncate text-xs font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                                                        {/* Information */}
+                                                        <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
+                                                            <h3 className="line-clamp-2 text-xs font-semibold leading-5 text-[#F8F2E6] transition-colors group-hover:text-[#D5B47A] dark:text-[#241C14] dark:group-hover:text-[#A87938]">
                                                                 {relatedBook.title}
                                                             </h3>
 
-                                                            <p className="truncate text-[10px] text-[#B8AA96] dark:text-[#75634E]">
+                                                            <p className="mt-1.5 truncate text-[10px] text-[#A99A86] dark:text-[#89765F]">
                                                                 {relatedBook.author}
                                                             </p>
+
+                                                            <div className="mt-auto flex items-center justify-between pt-3">
+                                                                <span className="text-[9px] text-[#C69A55]/80">
+                                                                    {relatedBook.genre}
+                                                                </span>
+
+                                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C69A55]/10 text-[#C69A55] transition-all duration-300 group-hover:bg-[#C69A55] group-hover:text-[#17130F]">
+                                                                    <svg
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        className="h-3.5 w-3.5"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="1.8"
+                                                                    >
+                                                                        <path
+                                                                            d="M5 12h14m-6-6 6 6-6 6"
+                                                                            strokeLinecap="round"
+                                                                            strokeLinejoin="round"
+                                                                        />
+                                                                    </svg>
+                                                                </span>
+                                                            </div>
                                                         </div>
                                                     </motion.a>
                                                 ))}
                                             </div>
 
                                             {/* Mobile */}
-                                            <div className="w-full min-w-0 overflow-hidden sm:hidden">
+                                            <div className="sm:hidden">
                                                 <Swiper
                                                     modules={[Autoplay]}
-                                                    autoplay={{
-                                                        delay: 2800,
-                                                        disableOnInteraction: false,
-                                                        pauseOnMouseEnter: true,
-                                                    }}
+                                                    autoplay={
+                                                        relatedBooks.length > 2
+                                                            ? {
+                                                                delay: 3000,
+                                                                disableOnInteraction: false,
+                                                                pauseOnMouseEnter: true,
+                                                            }
+                                                            : false
+                                                    }
                                                     loop={relatedBooks.length > 2}
                                                     spaceBetween={12}
                                                     slidesPerView="auto"
                                                     speed={500}
-                                                    className="similar-books-swiper w-full"
+                                                    grabCursor
+                                                    className="similar-books-swiper !overflow-visible !pb-2"
                                                 >
                                                     {relatedBooks.map((relatedBook) => (
                                                         <SwiperSlide
                                                             key={relatedBook._id}
-                                                            className="!w-[140px] !shrink-0"
+                                                            className="!w-[245px] !shrink-0"
                                                         >
                                                             <a
-                                                                href={`/book/${relatedBook.id}`}
-                                                                className="block w-full overflow-hidden rounded-xl border border-[#A87938]/20 bg-[#171614] p-2 dark:bg-[#FBF7EF]"
+                                                                href={`/bookDetail/${relatedBook.id}`}
+                                                                className="group flex gap-3 rounded-xl border border-white/[0.07] bg-[#1D1B18] p-2.5 dark:border-[#A87938]/15 dark:bg-[#FFFDF8]"
                                                             >
-                                                                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg">
+                                                                {/* Cover */}
+                                                                <div className="relative aspect-[3/4] w-[85px] shrink-0 overflow-hidden rounded-lg bg-[#29251F] dark:bg-[#E9DFD0]">
                                                                     <Image
                                                                         src={relatedBook.bookImage}
                                                                         alt={relatedBook.title}
                                                                         fill
-                                                                        sizes="140px"
-                                                                        className="object-cover"
+                                                                        sizes="85px"
+                                                                        className="object-cover transition-transform duration-500 group-active:scale-105"
                                                                     />
                                                                 </div>
 
-                                                                <div className="mt-2">
-                                                                    <p className="truncate text-center text-[11px] font-semibold text-[#F8F2E6] dark:text-[#17130F]">
+                                                                {/* Information */}
+                                                                <div className="flex min-w-0 flex-1 flex-col justify-center py-1">
+                                                                    <h3 className="line-clamp-2 text-xs font-semibold leading-5 text-[#F8F2E6] dark:text-[#241C14]">
                                                                         {relatedBook.title}
-                                                                    </p>
+                                                                    </h3>
 
-                                                                    <p className="mt-1 truncate text-center text-[10px] text-[#B8AA96] dark:text-[#75634E]">
+                                                                    <p className="mt-2 truncate text-[10px] text-[#A99A86] dark:text-[#89765F]">
                                                                         {relatedBook.author}
                                                                     </p>
+
+                                                                    <span className="mt-auto pt-3 text-[10px] text-[#C69A55]">
+                                                                        {relatedBook.genre}
+                                                                    </span>
+
+                                                                    <div className="mt-2 flex items-center gap-1 text-[10px] text-[#D5B47A] dark:text-[#A87938]">
+                                                                        Explore book
+                                                                        <span>→</span>
+                                                                    </div>
                                                                 </div>
                                                             </a>
                                                         </SwiperSlide>
                                                     ))}
                                                 </Swiper>
                                             </div>
-                                        </>
+                                        </div>
                                     ) : (
-                                        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/[0.08] bg-[#171614] px-4 py-8 text-center dark:border-[#A87938]/15 dark:bg-[#FBF7EF]">
-                                            <Image
-                                                src={imagesAddresses.icons.serach}
-                                                alt=""
-                                                width={28}
-                                                height={28}
-                                                className="opacity-60 dark:hidden"
-                                            />
+                                        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#A87938]/25 bg-[#171614]/50 px-5 py-10 text-center dark:bg-[#F8F3EA]">
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#C69A55]/10">
+                                                <Image
+                                                    src={imagesAddresses.icons.serach}
+                                                    alt=""
+                                                    width={23}
+                                                    height={23}
+                                                    className="opacity-60 dark:hidden"
+                                                />
 
-                                            <Image
-                                                src={imagesAddresses.icons.searchLight}
-                                                alt=""
-                                                width={28}
-                                                height={28}
-                                                className="hidden opacity-60 dark:block"
-                                            />
+                                                <Image
+                                                    src={imagesAddresses.icons.searchLight}
+                                                    alt=""
+                                                    width={23}
+                                                    height={23}
+                                                    className="hidden opacity-60 dark:block"
+                                                />
+                                            </div>
 
-                                            <p className="text-xs leading-6 text-[#B8AA96] dark:text-[#75634E]">
-                                                No similar books available in this genre yet.
+                                            <h3 className="mt-3 text-xs font-semibold text-[#F8F2E6] dark:text-[#241C14]">
+                                                No Similar Books Found
+                                            </h3>
+
+                                            <p className="mt-1.5 max-w-[220px] text-[10px] leading-5 text-[#A99A86] dark:text-[#89765F]">
+                                                There are no similar books available in this genre yet.
                                             </p>
                                         </div>
                                     )}
                                 </motion.section>
-
 
                                 {/* PDF */}
                                 <motion.section
