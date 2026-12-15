@@ -1,15 +1,13 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import CustomButton from "@/components/CustomButton";
 import showToast from "@/utils/toast";
 import { Axios_Route } from "@/utils/axiosRoutes";
 import { AxiosMethodEnum } from "@/utils/type";
 import { useRouter } from "next/navigation";
-
-const ratingLabels = ["", "Terrible", "Bad", "Average", "Good", "Very Good"];
 
 const MAX_LINES = 20;
 const LINE_HEIGHT = 24;
@@ -37,29 +35,47 @@ interface BookReviewsProps {
 }
 
 const Star = ({
-  filled,
+  fill = 0,
   size = "h-5 w-5",
 }: {
-  filled: boolean;
+  fill?: number;
   size?: string;
-}) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill={filled ? "#E7C9A5" : "none"}
-    stroke={filled ? "#E7C9A5" : "currentColor"}
-    strokeWidth={1.7}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={`${size} shrink-0 transition-colors duration-200 ${filled
-      ? "text-[#E7C9A5] dark:text-[#A87938]"
-      : "text-stone-500 dark:text-[#9A856B]"
-      }`}
-    aria-hidden="true"
-  >
-    <path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z" />
-  </svg>
-);
+}) => {
+  const id = useId();
+  const percentage = Math.max(0, Math.min(1, fill)) * 100;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className={`${size} shrink-0 transition-colors duration-200 text-[#E7C9A5] dark:text-[#A87938]`}
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id={id}>
+          <rect x="0" y="0" width={`${percentage}%`} height="24" />
+        </clipPath>
+      </defs>
+
+      <path
+        d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <path
+        d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z"
+        fill="#E7C9A5"
+        stroke="#E7C9A5"
+        strokeWidth={1.7}
+        clipPath={`url(#${id})`}
+      />
+    </svg>
+  );
+};
 
 const BookReviews = ({ bookId, data }: BookReviewsProps) => {
   const router = useRouter();
@@ -238,6 +254,52 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
     );
   };
 
+  const getRatingLabel = (rating: number) => {
+    const labels: Record<number, string> = {
+      0.5: "Terrible",
+      1: "Terrible",
+      1.5: "Bad",
+      2: "Bad",
+      2.5: "Average",
+      3: "Average",
+      3.5: "Good",
+      4: "Good",
+      4.5: "Very Good",
+      5: "Excellent",
+    };
+
+    return labels[rating] || "Select a rating";
+  };
+
+  const getStarFill = (rating: number, starIndex: number) => {
+    return Math.max(0, Math.min(1, rating - starIndex + 1));
+  };
+
+  const handleStarHover = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    star: number
+  ) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const isLeftHalf = event.clientX - rect.left < rect.width / 2;
+
+    setHovered(isLeftHalf ? star - 0.5 : star);
+  };
+
+  const handleStarSelect = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    star: number
+  ) => {
+    if (event.detail === 0) {
+      setSelected(star);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const isLeftHalf = event.clientX - rect.left < rect.width / 2;
+
+    setSelected(isLeftHalf ? star - 0.5 : star);
+  };
+
   const panelClass =
     "rounded-2xl border border-[#E7C9A5]/15 bg-[#171614] dark:border-[#B88A4B]/25 dark:bg-[#F8F2E6]";
 
@@ -297,7 +359,7 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star
                   key={i}
-                  filled={i <= Math.round(averageRating)}
+                  fill={getStarFill(averageRating, i)}
                   size="h-6 w-6 sm:h-7 sm:w-7"
                 />
               ))}
@@ -359,7 +421,12 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
                 }}
                 className={`text-sm font-semibold ${accentTextClass}`}
               >
-                {ratingLabels[hovered || selected] || "Select a rating"}
+                {getRatingLabel(hovered || selected)}
+                {(hovered || selected) > 0 && (
+                  <span className="ml-2">
+                    ({(hovered || selected).toFixed(1)}/5)
+                  </span>
+                )}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -381,77 +448,42 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
           >
             {[1, 2, 3, 4, 5].map((i) => {
               const activeRating = hovered || selected;
-              const isActive = activeRating >= i;
-              const isHovered = hovered === i;
-              const isSelected = selected === i;
-              const isBeforeActive = activeRating > i;
+              const isHovered = hovered > i - 1 && hovered <= i;
+              const isSelected = selected > i - 1 && selected <= i;
 
               return (
                 <motion.button
                   key={i}
                   type="button"
-                  aria-label={`${i} out of 5 stars`}
-                  aria-pressed={selected === i}
-                  onMouseEnter={() => setHovered(i)}
-                  onFocus={() => setHovered(i)}
-                  onClick={() => setSelected(i)}
+                  aria-label={`Select ${i - 0.5} or ${i} stars`}
+                  aria-pressed={selected === i || selected === i - 0.5}
+                  onMouseEnter={(event) => handleStarHover(event, i)}
+                  onMouseMove={(event) => {
+                    handleStarHover(event, i);
+                  }}
+                  onFocus={() => setHovered(selected || i)}
+                  onClick={(event) => handleStarSelect(event, i)}
                   initial={false}
                   animate={{
-                    scale: isHovered
-                      ? 1.4
-                      : isBeforeActive
-                        ? 1.13
-                        : isSelected && !hovered
-                          ? 1.18
-                          : 1,
-                    y: isHovered
-                      ? -5
-                      : isBeforeActive
-                        ? -2
-                        : 0,
-                    rotate: isHovered ? -8 : 0,
+                    scale: isHovered ? 1.25 : isSelected ? 1.12 : 1,
+                    y: isHovered ? -3 : 0,
                   }}
                   whileTap={
                     shouldReduceMotion
                       ? undefined
-                      : { scale: 0.85, rotate: 8 }
+                      : { scale: 0.85 }
                   }
                   transition={{
                     type: "spring",
                     stiffness: 350,
                     damping: 13,
-                    mass: 0.6,
                   }}
-                  className={`
-                        relative flex items-center justify-center
-                        rounded-lg p-1 outline-none
-                        focus-visible:ring-2
-                        focus-visible:ring-[#E7C9A5]
-                        dark:focus-visible:ring-[#A87938]
-                        ${isHovered ? "z-10" : ""}
-                    `}
+                  className="relative flex items-center justify-center rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#E7C9A5] dark:focus-visible:ring-[#A87938]"
                 >
-                  <motion.span className="relative z-10 flex">
-                    <Star
-                      filled={isActive}
-                      size="h-7 w-7 sm:h-8 sm:w-8"
-                    />
-                  </motion.span>
-
-                  {/* Selected indicator */}
-                  <AnimatePresence>
-                    {isSelected && !hovered && (
-                      <motion.span
-                        key="sparkle"
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0 }}
-                        className="pointer-events-none absolute -right-1 -top-1 z-20 text-[10px] text-[#E7C9A5] dark:text-[#A87938]"
-                      >
-                        ✦
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
+                  <Star
+                    fill={getStarFill(activeRating, i)}
+                    size="h-7 w-7 sm:h-8 sm:w-8"
+                  />
                 </motion.button>
               );
             })}
@@ -606,7 +638,7 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
                           {[1, 2, 3, 4, 5].map((i) => (
                             <Star
                               key={i}
-                              filled={i <= review.rating}
+                              fill={getStarFill(review.rating, i)}
                               size="h-3.5 w-3.5"
                             />
                           ))}
@@ -641,7 +673,7 @@ const BookReviews = ({ bookId, data }: BookReviewsProps) => {
             className={`${panelClass} flex flex-col items-center gap-3 px-5 py-10 text-center`}
           >
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E7C9A5]/15 bg-[#E7C9A5]/10 dark:border-[#B88A4B]/25 dark:bg-[#A87938]/10">
-              <Star filled size="h-7 w-7" />
+              <Star fill={1} size="h-7 w-7" />
             </div>
 
             <h4 className="text-base font-semibold text-[#F8F2E6] dark:text-[#17130F]">
