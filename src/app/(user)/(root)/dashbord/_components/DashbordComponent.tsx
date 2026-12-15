@@ -50,11 +50,6 @@ const DashbordComponent = ({
 
     const sections = [
         {
-            title: "Popular Books",
-            id: "popular-books",
-            description: "Discover the books readers love most.",
-        },
-        {
             title: "New Arrivals",
             id: "new-arrivals",
             description: "Explore the latest additions to our library.",
